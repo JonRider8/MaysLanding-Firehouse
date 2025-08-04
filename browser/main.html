@@ -4,83 +4,139 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mays Landing Firehouse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="scripts.js" defer></script>
+    <script src="../scripts/main-script.js" defer></script>
 </head>
 <body>
-    <nav class="navbar" >
-        <ul>
-            <li><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></li>
-            <li><a href="main.html">HOME</a></li>
-            <li><a href="about.html">ABOUT</a></li>
-            <li><a href="events.html">EVENTS</a></li>
-            <li><a href="apparel.html">APPAREL</a></li>
-            <li><a href="education.html">EDUCATION</a></li>
-            <li><a href="donation.html">DONATION</a></li>
-            <li><a href="hall-rental.html">HALL RENTAL</a></li>
-            <li><a href="join.html">JOIN!</a></li>
-        </ul>
-    </nav>
-    <div class="wrapper">
-            <header>
-                <img src="../images/Grey.png" alt="background image" class="background">
-                <img src="../images/fire-truck.png" alt="Reliance Hose Company No. 1 Fire Truck" class="foreground">
-                <h1 class="title">Mays Landing Firehouse</h1>
-            </header>
-        <div class="content-container">
-            <h1>Welcome to Mays Landing Firehouse</h1>
-            <p>Your community hub for fire safety, events, and more.</p>
-            
-            <div class="info-sections">
-                <div class="contact">
-                    <h2>Contact Us</h2>
-                    <ul>
-                        <li>6081 Reliance Ave, Mayslanding NJ 08330</li>
-                        <li>&#128386; Email: <a href="mailto:Contact@Mayslandingfire.org">Contact@Mayslandingfire.org</a></li>
-                        <li>&#128383; Phone: (609) 625-1628</li>
-                    </ul>
+    <div class="main-page">
+        <nav class="navbar" >
+            <ul>
+                <li><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></li>
+                <li><a href="main.html" class="current-page">HOME</a></li>
+                <li><a href="about.html">ABOUT</a></li>
+                <li><a href="events.html">EVENTS</a></li>
+                <li><a href="apparel.html">APPAREL</a></li>
+                <li><a href="education.html">EDUCATION</a></li>
+                <li><a href="donation.html">DONATION</a></li>
+                <li><a href="hall-rental.html">HALL RENTAL</a></li>
+                <li><a href="join.html">JOIN</a></li>
+            </ul>
+        </nav>
+        <div class="wrapper">
+                <header>
+                    <img src="../images/Grey.png" alt="background image" class="background">
+                    <img src="../images/fire-truck.png" alt="Reliance Hose Company No. 1 Fire Truck" class="foreground">
+                    <h1 class="title">Mays Landing Firehouse</h1>
+                </header>
+            <div class="content-container">
+                <h1>Welcome to Mays Landing Firehouse</h1>
+                <h2>Your community hub for fire safety, events, and more.</h2>
+                
+                <div class="info-sections">
+                    <div class="contact">
+                        <h2>Contact Us</h2>
+                        <ul>
+                            <li>6081 Reliance Ave, Mayslanding NJ 08330</li>
+                            <li>&#128386; Email: <a href="mailto:Contact@Mayslandingfire.org">Contact@Mayslandingfire.org</a></li>
+                            <li>&#128383; Phone: (609) 625-1628</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="social-media">
+                        <h2>Follow Us</h2>
+                        <ul>
+                            <li><a href="https://www.facebook.com/Mayslandingfiredept">Facebook</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="events">
+                        <h2>Events</h2>
+                        <ul>
+                            <li>Mays Landing Annual Halloween Parade
+                                <ul>
+                                    <li>Date: October 30</li>
+                                    <li>Time: 6:30 PM - 9:00 PM</li>
+                                    <li>Location: Main Street, Mays Landing</li>
+                                </ul>
+                            </li>
+                            <li>Santa Coming to Town
+                                <ul>
+                                    <li>Date: December 6th - 20th</li>
+                                    <li>Time: Beginning at 10:00 AM or 5:00 PM (check schedule for details)</li>
+                                    <li>Location: Main Street, Mays Landing</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
                 
-                <div class="social-media">
-                    <h2>Follow Us</h2>
-                    <ul>
-                        <li><a href="https://www.facebook.com/Mayslandingfiredept">Facebook</a></li>
-                    </ul>
+                <div class="additional-sections">
+                    <div class="apparel">
+                        <h2>Apparel</h2>
+                        <div class="carousel-container">
+                            <div class="carousel">
+                                <div class="carousel-slide active">
+                                    <img src="../images/temp-shirt.webp" alt="Firehouse T-Shirt">
+                                    <div class="slide-info">
+                                        <h3>Firehouse T-Shirt</h3>
+                                        <p>$20</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-slide">
+                                    <img src="../images/temp-hoodie.webp" alt="Firehouse Hoodie">
+                                    <div class="slide-info">
+                                        <h3>Firehouse Hoodie</h3>
+                                        <p>$40</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-slide">
+                                    <img src="../images/temp-hat.webp" alt="Firehouse Cap">
+                                    <div class="slide-info">
+                                        <h3>Firehouse Cap</h3>
+                                        <p>$25</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-slide">
+                                    <img src="../images/temp-sweat-shirt.webp" alt="Firehouse Sweatshirt">
+                                    <div class="slide-info">
+                                        <h3>Firehouse Sweatshirt</h3>
+                                        <p>$35</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-slide">
+                                    <img src="../images/temp-pants.webp" alt="Firehouse Pants">
+                                    <div class="slide-info">
+                                        <h3>Firehouse Pants</h3>
+                                        <p>$30</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="carousel-btn prev-btn" onclick="changeSlide(-1, true)">‹</button>
+                            <button class="carousel-btn next-btn" onclick="changeSlide(1, true)">›</button>
+                            <div class="carousel-indicators">
+                                <span class="indicator active" onclick="currentSlide(1)"></span>
+                                <span class="indicator" onclick="currentSlide(2)"></span>
+                                <span class="indicator" onclick="currentSlide(3)"></span>
+                                <span class="indicator" onclick="currentSlide(4)"></span>
+                                <span class="indicator" onclick="currentSlide(5)"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="education">
+                        <h2>Education</h2>
+                        <p>Fire safety education and training programs available for the community.</p>
+                    </div>
                 </div>
+            </div>
                 
-                <div class="events">
-                    <h2>Events</h2>
-                    <ul>
-                        <li>Mays Landing Annual Halloween Parade
-                            <ul>
-                                <li>Date: October 30</li>
-                                <li>Time: 6:30 PM - 9:00 PM</li>
-                                <li>Location: Main Street, Mays Landing</li>
-                            </ul>
-                        </li>
-                        <li>Santa Coming to Town
-                            <ul>
-                                <li>Date: December 6th - 20th</li>
-                                <li>Time: Beginning at 10:00 AM or 5:00 PM (check schedule for details)</li>
-                                <li>Location: Main Street, Mays Landing</li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div class="apparel">
-                <p>Apparel</p>
-            </div>
-            <div class="education">
-                <p>Education</p>
-            </div>
-        </div>
-            
 
-            <footer>
-                <p>&copy; 2023 Mays Landing Firehouse. All rights reserved.</p>
-            </footer>
+                <footer>
+                    <p>&copy; 2025 Mays Landing Firehouse. All rights reserved.</p>
+                </footer>
+        </div>
     </div>
 </body>
 </html>

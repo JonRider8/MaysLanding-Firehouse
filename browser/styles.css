@@ -14,6 +14,12 @@ html, body {
     margin: 0;
 }
 
+.bebas-neue-regular {
+  font-family: "Bebas Neue", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
 a {
     color: inherit;
     text-decoration: none;
@@ -23,6 +29,7 @@ ul, ol {
     list-style: none;
 }
 
+/* ===== NAVBAR STYLES ===== */
 .navbar {
     background-color: #888;
     padding: 0.5rem 0;
@@ -38,6 +45,7 @@ ul, ol {
     z-index: 1000;
     width: 100%;
     box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .navbar ul {
@@ -69,6 +77,24 @@ ul, ol {
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 8px;
+    transition: all 0.4s ease;
+}
+
+.navbar ul li a.current-page {
+    color: #333 !important;
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 1em 2em;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform: scale(1.05);
+    transition: all 0.4s ease;
+}
+
+.navbar ul li a:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    transform: scale(1.02);
+    transition: all 0.3s ease;
 }
 
 .navbar img {
@@ -79,6 +105,7 @@ ul, ol {
     display: block;
 }
 
+/* ===== WRAPPER AND PARALLAX EFFECTS ===== */
 .wrapper {
     height: 100vh;
     overflow-y: auto;
@@ -123,6 +150,7 @@ header {
     z-index: 1;
 }
 
+/* ===== MAIN PAGE CONTENT CONTAINER AND SECTIONS ===== */
 .content-container {
     padding: 2rem;
     padding-top: 100px;
@@ -131,8 +159,26 @@ header {
 
 .content-container h1 {
     font-size: 2.5rem;
+    margin-top: -5rem;
     margin-bottom: 1rem;
     text-align: center;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 4rem;
+    text-shadow: 2px 4px 4px rgba(0, 0, 0, 0.6);
+}
+
+
+.content-container h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 100;
+    font-style: normal;
+    font-size: 2rem;
+    text-decoration: underline;
 }
 
 .content-container p {
@@ -150,11 +196,21 @@ header {
     margin: 2rem 0;
 }
 
+.additional-sections {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin: 2rem 0;
+}
+
+
 .contact,
 .social-media,
 .events,
 .apparel,
-.education{
+.education {
     background-color: rgba(255, 255, 255, 0.9);
     border-radius: 15px;
     padding: 1.5rem;
@@ -165,7 +221,11 @@ header {
 
 .contact h2,
 .social-media h2,
-.events h2 {
+.events h2,
+.apparel h2,
+.education h2 {
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
     font-size: 1.5rem;
     margin-bottom: 1rem;
     text-align: center;
@@ -174,7 +234,9 @@ header {
 
 .contact p,
 .social-media p,
-.events p {
+.events p,
+.apparel p,
+.education p {
     font-size: 1.2rem;
     font-weight: bold;
     margin-bottom: 1rem;
@@ -183,19 +245,178 @@ header {
 }
 
 .contact ul,
-.social-media ul {
+.social-media ul,
+.events ul,
+.apparel ul,
+.education ul {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
 .contact li,
-.social-media li {
+.social-media li,
+.events li,
+.apparel li,
+.education li {
     margin-bottom: 0.5rem;
     text-align: center;
     color: #555;
 }
 
+.apparel img {
+    max-width: 10rem;
+    max-height: 10rem;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* ===== ABOUT PAGE CONTENT CONTAINER AND SECTIONS ===== */
+.about-page .content-container h1{
+    margin-top: 0%;
+    text-align: center;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.interactive-image {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    display: block;
+    margin: 0;
+    padding-right: 1rem;
+    padding-bottom: 1rem;
+    float: left;
+    border-radius: 12px;
+    margin: 0 auto;
+}
+
+.about-page .content-container .about-page-header {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 1.5rem;
+    flex: 1;
+    min-width: 250px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1rem;
+}
+
+.about-page .content-container .about-page-description {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 1.5rem;
+    flex: 1;
+    min-width: 250px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== CAROUSEL STYLES ===== */
+.carousel-container {
+    position: relative;
+    max-width: 300px;
+    margin: 0 auto;
+    background: rgba(248, 248, 248, 0.95);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.carousel {
+    display: flex;
+    transition: transform 0.5s ease;
+}
+
+.carousel-slide {
+    min-width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    text-align: center;
+}
+
+.carousel-slide img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 0.5rem;
+}
+
+.slide-info h3 {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.slide-info p {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #666;
+}
+
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    font-size: 2rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color 0.3s ease;
+    z-index: 10;
+}
+
+.carousel-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.prev-btn {
+    left: 10px;
+}
+
+.next-btn {
+    right: 10px;
+}
+
+.carousel-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    background: rgba(248, 248, 248, 0.95);
+}
+
+.indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ccc;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.indicator.active,
+.indicator:hover {
+    background: #666;
+}
+
+.apparel-layout {
+    display: flex;
+    gap: 0.2rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ===== FOOTER STYLES ===== */
 footer {
     text-align: center;
     padding: 1rem;
@@ -204,6 +425,7 @@ footer {
     margin-top: 2rem;
 }
 
+/* ===== RESPONSIVE STYLES ===== */
 /* Responsive adjustments for smaller screens */
 @media (max-width: 1024px) {
     .navbar ul {
