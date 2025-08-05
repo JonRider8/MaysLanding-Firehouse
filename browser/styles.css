@@ -10,7 +10,7 @@
 html, body {
     height: 100%;
     width: 100%;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Bebas Neue",Arial, Helvetica, sans-serif;
     margin: 0;
 }
 
@@ -67,7 +67,6 @@ ul, ol {
 
 .navbar ul > * {
     flex: none;
-    padding: 0.75em 1.5em;
     color: #fff;
     text-decoration: none;
     background: none;
@@ -77,8 +76,13 @@ ul, ol {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.navbar ul li a {
+    padding: 0.75em 1.5em;
     border-radius: 8px;
     transition: all 0.4s ease;
+    color: inherit;
 }
 
 .navbar ul li a.current-page {
@@ -86,15 +90,16 @@ ul, ol {
     background-color: rgba(255, 255, 255, 0.9);
     padding: 1em 2em;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     transform: scale(1.05);
-    transition: all 0.4s ease;
+    transition: all 0.3s ease; 
 }
 
-.navbar ul li a:hover {
+.navbar ul li a:hover:not(.current-page) {
     background-color: rgba(255, 255, 255, 0.2);
+    padding: 1em 2em;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     transform: scale(1.02);
-    transition: all 0.3s ease;
 }
 
 .navbar img {
@@ -143,7 +148,7 @@ header {
 .title{
     font-size: 7rem;
     text-align: center;
-    margin-top: -25rem;
+    margin-top: -35rem;
     color: #ffffff;
     text-shadow: 2px 4px 6px rgba(0, 0, 0, 0.8);
     font-weight: bold;
@@ -272,47 +277,6 @@ header {
     object-fit: contain;
 }
 
-/* ===== ABOUT PAGE CONTENT CONTAINER AND SECTIONS ===== */
-.about-page .content-container h1{
-    margin-top: 0%;
-    text-align: center;
-    font-family: "Bebas Neue", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-}
-
-.interactive-image {
-    width: 100%;
-    max-width: 600px;
-    height: auto;
-    display: block;
-    margin: 0;
-    padding-right: 1rem;
-    padding-bottom: 1rem;
-    float: left;
-    border-radius: 12px;
-    margin: 0 auto;
-}
-
-.about-page .content-container .about-page-header {
-    background-color: rgba(255, 255, 255, 0.9);
-    border-radius: 15px;
-    padding: 1.5rem;
-    flex: 1;
-    min-width: 250px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    margin-bottom: 1rem;
-}
-
-.about-page .content-container .about-page-description {
-    background-color: rgba(255, 255, 255, 0.9);
-    border-radius: 15px;
-    padding: 1.5rem;
-    flex: 1;
-    min-width: 250px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
 /* ===== CAROUSEL STYLES ===== */
 .carousel-container {
     position: relative;
@@ -414,6 +378,107 @@ header {
     gap: 0.2rem;
     align-items: center;
     justify-content: space-between;
+}
+
+/* ===== ABOUT PAGE CONTENT CONTAINER AND SECTIONS ===== */
+.about-page .content-container h1{
+    margin-top: 0%;
+    text-align: center;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.interactive-image {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    position: relative;
+    mask: 
+        linear-gradient(to right, black 70%, transparent 100%),
+        linear-gradient(to bottom, black 70%, transparent 100%);
+    -webkit-mask: 
+        linear-gradient(to right, black 70%, transparent 100%),
+        linear-gradient(to bottom, black 70%, transparent 100%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+}
+
+.hotspot {
+    position: absolute;
+    border: 3px solid #ff0000;
+    border-radius: 50%;
+    background-color: rgba(255, 0, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.hotspot:hover {
+    background-color: rgba(255, 0, 0, 0.5);
+    transform: scale(1.1);
+}
+
+.current-hotspot {
+    background-color: rgba(255, 255, 255, 0.7);
+    border-color: #ffffff;
+}
+
+#left-firetruck {
+    width: 40px;
+    height: 40px;
+    top: 140px;
+    left: 60px;
+}
+#middle-firetruck {
+    width: 40px;
+    height: 40px;
+    top: 140px;
+    left: 155px;
+}
+#right-firetruck {
+    width: 40px;
+    height: 40px;
+    top: 140px;
+    left: 255px;
+}
+
+.about-page .content-container .about-page-header {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 1.5rem;
+    flex: 1;
+    min-width: 250px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1rem;
+}
+
+.about-page .content-container .description {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 1.5rem;
+    flex: 1;
+    min-width: 250px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    clear: none;
+    overflow: hidden;
+}
+
+.about-page .content-container .description .current-info {
+    display: block;
+}
+
+.about-page .content-container .description .apparatus {
+    display: none;
+}
+
+.about-page .content-container .description .history {
+    display: none;
+}
+
+.about-page .content-container #left-firetruck {
+    color: red;
 }
 
 /* ===== FOOTER STYLES ===== */
