@@ -15,6 +15,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Function to show a specific slide
 function showSlide(index) {
+    const currentPage = window.location.pathname.split('/').pop();
+    if (currentPage !== 'main.html') {
+        //console.log('Not on main.html, not starting auto-slide'); // Debug log
+        return;
+    }
+
     if (!slides || !indicators || !carousel) {
         console.log('Carousel elements not found'); // Debug log
         return;
@@ -79,6 +85,13 @@ let isAutoSliding = false;
 
 // Optional: Auto-advance carousel every 5 seconds
 function startAutoSlide() {
+    // Check if current page is main.html
+    const currentPage = window.location.pathname.split('/').pop();
+    if (currentPage !== 'main.html') {
+        //console.log('Not on main.html, not starting auto-slide'); // Debug log
+        return;
+    }
+
     console.log('Starting auto-slide'); // Debug log
     if (autoSlideInterval) {
         clearInterval(autoSlideInterval);
