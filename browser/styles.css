@@ -568,9 +568,29 @@ header {
     font-style: normal;
 }
 
+.about-page h2{
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #F49F0A;
+}
+
+.about-page h3{
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
 .interactive-image {
     width: 100%;
-    max-width: 500px;
+    max-width: 700px;
     height: auto;
     display: block;
     border-radius: 12px;
@@ -587,45 +607,44 @@ header {
 
 .hotspot {
     position: absolute;
-    border: 3px solid #ff0000;
-    border-radius: 50%;
-    background-color: rgba(255, 0, 0, 0.3);
+    border-left: 20px solid rgba(255, 255, 0, 0.8);
+    border-right: 20px solid rgba(255, 255, 0, 0.8);
+    border-bottom: 35px solid rgba(255, 0, 0, 0.8);
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
 .hotspot:hover {
-    background-color: rgba(255, 0, 0, 0.5);
+    border-bottom: 35px solid rgba(255, 255, 0, 1);
+    border-right: 20px solid rgba(255, 0, 0, 1);
+    border-left: 20px solid rgba(255, 0, 0, 1);
     transform: scale(1.2);
 }
 
 .current-hotspot {
-    background-color: rgba(255, 255, 255, 0.3);
-    border-color: #ffffff;
+    width: 0;
+    height: 0;
+    border-left: 20px solid rgba(255, 0, 0, 0.8);
+    border-right: 20px solid rgba(255, 0, 0, 0.8);
+    border-bottom: 35px solid rgba(255, 255, 0, 0.8);
 }
 
 .current-hotspot:hover {
-    background-color: rgba(255, 255, 255, 0.7);
+    border-bottom: 35px solid rgba(255, 255, 0, 0.8);
     transform: scale(1.2);
 }
 
 #left-firetruck {
-    width: 40px;
-    height: 40px;
-    top: 140px;
-    left: 60px;
+    top: 275px;
+    left: 80px;
 }
 #middle-firetruck {
-    width: 40px;
-    height: 40px;
-    top: 140px;
-    left: 155px;
+    top: 275px;
+    left: 220px;
 }
 #right-firetruck {
-    width: 40px;
-    height: 40px;
-    top: 140px;
-    left: 255px;
+    top: 275px;
+    left: 370px;
 }
 
 .about-page-header {
@@ -652,34 +671,6 @@ header {
     display: block;
 }
 
-.apparatus {
-    display: none;
-}
-
-.apparatus.current-info {
-    display: block;
-}
-
-.apparatus h2 {
-    margin-bottom: 1rem;
-    text-align: center;
-}
-
-.apparatus-container {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    overflow-x: auto;
-    padding: 1rem 0;
-    align-items: center;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-}
-
-.history {
-    display: none;
-}
-
 #chief-name {
     font-size: 1.5rem;
     margin-bottom: 1rem;
@@ -703,7 +694,7 @@ header {
     box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
 }
 
-.about-page .content-container ul {
+.about-page .current-info ul {
     margin: -1.5rem auto 1rem auto;
     color: #333;
     text-align: center;
@@ -724,6 +715,41 @@ header {
     box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(0, 0, 0, 0.1);
     display: block;
+}
+
+.apparatus {
+    display: none;
+}
+
+.apparatus.current-info {
+    display: block;
+}
+
+.apparatus h2 {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.apparatus-container {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 1rem 0;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.apparatus-container-2 {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 1rem 0;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
 }
 
 #ladder-18-15, #engine-18-12, #squad-18-16, #tanker-18-19, #cascade-18-17, #car-18-10, #car-18-11 {
@@ -755,34 +781,88 @@ header {
     transition: transform 0.2s ease;
 }
 
+/* Ensure the first row elements have proper order */
 #ladder-18-15 {
     background-image: url('../images/trucks/ladder-18-15.jpg');
+    order: 1;
 }
 
 #engine-18-12 {
     background-image: url('../images/trucks/engine-18-12.jpg');
+    order: 2;
 }
 
 #squad-18-16 {
     background-image: url('../images/trucks/squad-18-16.jpg');
+    order: 3;
 }
 
 #tanker-18-19 {
     background-image: url('../images/trucks/tanker-18-19.jpg');
+    order: 4;
 }
 
 #cascade-18-17 {
     background-image: url('../images/trucks/cascade-18-17.jpg');
+    order: 5;
 }
 
 #car-18-10 {
     background-image: url('../images/trucks/car-18-10.jpg');
+    order: 6;
 }
 
 #car-18-11 {
     background-image: url('../images/trucks/car-18-11.jpg');
+    order: 7;
 }
 
+.apparatus-info {
+    display: block;
+    background: rgba(0, 0, 0, 0.1);
+    text-align: center;
+    padding: 1rem;
+    border-radius: 8px;
+}
+.apparatus-info h4 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.apparatus-info ul {
+    display: inline-block;
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.apparatus-info li {  
+    list-style-type: disc;
+    margin-bottom: 0.5rem;
+    color: #333;
+    text-align: center;
+}
+
+.apparatus-title {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    text-transform: uppercase;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+}
+
+.history {
+    display: none;
+}
 /* ===== FOOTER STYLES ===== */
 footer {
     text-align: center;
