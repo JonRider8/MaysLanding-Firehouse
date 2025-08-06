@@ -31,7 +31,7 @@ ul, ol {
 
 /* ===== NAVBAR STYLES ===== */
 .navbar {
-    background-color: #888;
+    background-color: #303633;
     padding: 0.5rem 0;
     height: 80px;
     display: flex;
@@ -159,7 +159,9 @@ header {
 .content-container {
     padding: 2rem;
     padding-top: 100px;
-    background-color: rgba(136, 136, 136);
+    background-color: 	#A63D40;
+    background-image: url('../images/floor-tile-red.webp');
+
 }
 
 .content-container h1 {
@@ -172,18 +174,20 @@ header {
     font-style: normal;
     font-size: 4rem;
     text-shadow: 2px 4px 4px rgba(0, 0, 0, 0.6);
+    color: 	#F49F0A;
 }
 
 
 .content-container h2 {
     font-size: 2.5rem;
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
     text-align: center;
     font-family: "Bebas Neue", sans-serif;
     font-weight: 100;
     font-style: normal;
     font-size: 2rem;
     text-decoration: underline;
+    color: 	#F49F0A;
 }
 
 .content-container p {
@@ -192,37 +196,84 @@ header {
     margin-bottom: 2rem;
 }
 
-.info-sections {
+.sections-container {
     display: flex;
-    justify-content: space-around;
-    align-items: flex-start;
+    flex-direction: row;
     gap: 2rem;
-    flex-wrap: wrap;
-    margin: 2rem 0;
+    margin: 0 -2rem;
+    align-items: stretch;
 }
 
-.additional-sections {
+.left-section {
     display: flex;
-    justify-content: space-around;
-    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 1rem;
+    flex: 1;
+    background: linear-gradient(to bottom, rgba(48, 54, 51, 0.3), rgba(48, 54, 51, 0.6));
+    padding: 1rem;
+}
+
+.mid-sections {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 1rem;
+    flex: 1;
+    background: linear-gradient(to bottom, rgba(48, 54, 51, 0.3), rgba(48, 54, 51, 0.6));
+    padding: 1rem;
+    max-height: 1000px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
+    margin-right: -2rem;
+    margin-left: -2rem;
+}
+
+.mid-sections::-webkit-scrollbar {
+    width: 8px;
+}
+
+.mid-sections::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mid-sections::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 4px;
+}
+
+.mid-sections::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.right-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
     gap: 2rem;
-    flex-wrap: wrap;
-    margin: 2rem 0;
+    flex: 1;
+    background: linear-gradient(to bottom, rgba(48, 54, 51, 0.3), rgba(48, 54, 51, 0.6));
+    padding: 1.5rem;
 }
 
 
 .contact,
 .social-media,
 .events,
-.apparel,
-.education {
-    background-color: rgba(255, 255, 255, 0.9);
+.education,
+.apparel {
+    /* background-color: rgba(48, 54, 51, 0.3); */
     border-radius: 15px;
     padding: 1.5rem;
     flex: 1;
     min-width: 250px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); */
 }
+
 
 .contact h2,
 .social-media h2,
@@ -233,8 +284,9 @@ header {
     font-weight: 400;
     font-size: 1.5rem;
     margin-bottom: 1rem;
+    padding: 2rem;
     text-align: center;
-    color: #333;
+    color: #FBB13C;
 }
 
 .contact p,
@@ -243,10 +295,9 @@ header {
 .apparel p,
 .education p {
     font-size: 1.2rem;
-    font-weight: bold;
     margin-bottom: 1rem;
     text-align: center;
-    color: #333;
+    color: #ffffff;
 }
 
 .contact ul,
@@ -266,7 +317,13 @@ header {
 .education li {
     margin-bottom: 0.5rem;
     text-align: center;
-    color: #555;
+    color: #ffffff;
+}
+
+.events ul{
+    /* background-color:rgba(0, 0, 0, 0.1); */
+    padding: 1rem;
+    border-radius: 8px;
 }
 
 .apparel img {
@@ -288,6 +345,7 @@ header {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+/* Default carousel styles for left carousel */
 .carousel {
     display: flex;
     transition: transform 0.5s ease;
@@ -343,11 +401,11 @@ header {
     background: rgba(0, 0, 0, 0.7);
 }
 
-.prev-btn {
+.carousel-btn.prev-btn {
     left: 10px;
 }
 
-.next-btn {
+.carousel-btn.next-btn {
     right: 10px;
 }
 
@@ -373,6 +431,71 @@ header {
     background: #666;
 }
 
+/* Middle section carousel styles - full image with overlay arrows */
+.mid-sections .carousel-container {
+    max-width: 100%;
+    height: 500px;
+    background: transparent;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.mid-sections .carousel-slide {
+    padding: 0;
+    position: relative;
+    height: 500px;
+}
+
+.mid-sections .carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Enhanced arrow buttons for middle section carousel */
+.mid-sections .carousel-btn {
+    background: rgba(0, 0, 0, 0.7);
+    font-size: 2.5rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.mid-sections .carousel-btn:hover {
+    background: rgba(0, 0, 0, 0.9);
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-50%) scale(1.1);
+}
+
+
+
+/* Middle section carousel indicators overlay */
+.mid-sections .carousel-indicators {
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    right: 0;
+    background: transparent;
+    padding: 0.5rem 0;
+    z-index: 20;
+}
+
+.mid-sections .indicator {
+    background: rgba(255, 255, 255, 0.6);
+    border: 2px solid rgba(0, 0, 0, 0.3);
+    width: 14px;
+    height: 14px;
+}
+
+.mid-sections .indicator.active,
+.mid-sections .indicator:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.6);
+}
+
 .apparel-layout {
     display: flex;
     gap: 0.2rem;
@@ -380,8 +503,64 @@ header {
     justify-content: space-between;
 }
 
+.section-divider {
+    height: 4px;
+    margin: 2rem 0;
+    border-radius: 2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.article {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.article p{
+    color: #333;
+    font-size: 1.1rem;
+    text-align: left;
+    line-height: 1.4em;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.article li{
+    color: #333;
+    font-size: 1.1rem;
+    text-align: left;
+    line-height: 1.4em;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+    list-style-type: disc;
+}
+
+.article ul {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+    list-style: disc;
+}
+
+
+
 /* ===== ABOUT PAGE CONTENT CONTAINER AND SECTIONS ===== */
-.about-page .content-container h1{
+.about-page .content-container {
+    padding: 2rem;
+    padding-top: 100px;
+    padding-bottom: 4rem;
+    min-height: calc(100vh - 80px);
+    background-color: #A63D40;
+    background-image: url('../images/floor-tile-red.webp');
+}
+
+.about-page h1{
     margin-top: 0%;
     text-align: center;
     font-family: "Bebas Neue", sans-serif;
@@ -477,6 +656,26 @@ header {
     display: none;
 }
 
+.apparatus.current-info {
+    display: block;
+}
+
+.apparatus h2 {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.apparatus-container {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 1rem 0;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+}
+
 .history {
     display: none;
 }
@@ -504,7 +703,7 @@ header {
     box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
 }
 
-.content-container ul {
+.about-page .content-container ul {
     margin: -1.5rem auto 1rem auto;
     color: #333;
     text-align: center;
@@ -525,6 +724,63 @@ header {
     box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(0, 0, 0, 0.1);
     display: block;
+}
+
+#ladder-18-15, #engine-18-12, #squad-18-16, #tanker-18-19, #cascade-18-17, #car-18-10, #car-18-11 {
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
+    padding: 3rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin: .5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 100px;
+    width: 220px;
+    flex-shrink: 0;
+    font-family: "Bebas Neue", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 2.5rem;
+    -webkit-text-stroke: 1px rgba(0, 0, 0, 0.8);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease;
+}
+
+#ladder-18-15:hover, #engine-18-12:hover, #squad-18-16:hover, #tanker-18-19:hover, #cascade-18-17:hover, #car-18-10:hover, #car-18-11:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease;
+}
+
+#ladder-18-15 {
+    background-image: url('../images/trucks/ladder-18-15.jpg');
+}
+
+#engine-18-12 {
+    background-image: url('../images/trucks/engine-18-12.jpg');
+}
+
+#squad-18-16 {
+    background-image: url('../images/trucks/squad-18-16.jpg');
+}
+
+#tanker-18-19 {
+    background-image: url('../images/trucks/tanker-18-19.jpg');
+}
+
+#cascade-18-17 {
+    background-image: url('../images/trucks/cascade-18-17.jpg');
+}
+
+#car-18-10 {
+    background-image: url('../images/trucks/car-18-10.jpg');
+}
+
+#car-18-11 {
+    background-image: url('../images/trucks/car-18-11.jpg');
 }
 
 /* ===== FOOTER STYLES ===== */

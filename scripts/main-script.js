@@ -1,122 +1,143 @@
-// Carousel functionality
-let currentSlideIndex = 0;
-let slides, indicators, totalSlides, carousel;
+// Multi-carousel functionality
+let carousels = {};
 
-// Initialize carousel when DOM is loaded
+// Initialize all carousels when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
-    slides = document.querySelectorAll('.carousel-slide');
-    indicators = document.querySelectorAll('.indicator');
-    carousel = document.querySelector('.carousel');
-    totalSlides = slides.length;
+    const carouselContainers = document.querySelectorAll('.carousel-container[data-carousel]');
     
-    //console.log('Carousel initialized with', totalSlides, 'slides'); // Debug log
-    showSlide(currentSlideIndex);
+    carouselContainers.forEach(container => {
+        const carouselId = container.getAttribute('data-carousel');
+        const slides = container.querySelectorAll('.carousel-slide');
+        const indicators = container.querySelectorAll('.indicator');
+        const carousel = container.querySelector('.carousel');
+        
+        carousels[carouselId] = {
+            currentSlideIndex: 0,
+            slides: slides,
+            indicators: indicators,
+            carousel: carousel,
+            totalSlides: slides.length,
+            autoSlideInterval: null,
+            isAutoSliding: false
+        };
+        
+        console.log(`Carousel '${carouselId}' initialized with ${slides.length} slides`);
+        showSlide(0, carouselId);
+    });
+    
+    // Start auto-slide for all carousels
+    startAutoSlide();
 });
 
-// Function to show a specific slide
-function showSlide(index) {
+// Function to show a specific slide for a specific carousel
+function showSlide(index, carouselId) {
     const currentPage = window.location.pathname.split('/').pop();
     if (currentPage !== 'main.html') {
-        //console.log('Not on main.html, not starting auto-slide'); // Debug log
         return;
     }
 
-    if (!slides || !indicators || !carousel) {
-        console.log('Carousel elements not found'); // Debug log
+    const carouselData = carousels[carouselId];
+    if (!carouselData || !carouselData.slides || !carouselData.indicators || !carouselData.carousel) {
+        console.log(`Carousel '${carouselId}' elements not found`);
         return;
     }
     
-    //console.log('Showing slide', index); // Debug log
-    
     // Remove active class from all indicators
-    indicators.forEach(indicator => indicator.classList.remove('active'));
+    carouselData.indicators.forEach(indicator => indicator.classList.remove('active'));
     
     // Add active class to current indicator
-    if (indicators[index]) {
-        indicators[index].classList.add('active');
+    if (carouselData.indicators[index]) {
+        carouselData.indicators[index].classList.add('active');
     }
     
     // Move carousel to show the correct slide
-    carousel.style.transform = `translateX(-${index * 100}%)`;
+    carouselData.carousel.style.transform = `translateX(-${index * 100}%)`;
 }
 
-// Function to change slide (next/previous)
-function changeSlide(direction, isManual = false) {
-    if (!slides || totalSlides === 0) {
-        console.log('Cannot change slide - carousel not initialized'); // Debug log
+// Function to change slide (next/previous) for a specific carousel
+function changeSlide(direction, isManual = false, carouselId = 'left') {
+    const carouselData = carousels[carouselId];
+    if (!carouselData || !carouselData.slides || carouselData.totalSlides === 0) {
+        console.log(`Cannot change slide - carousel '${carouselId}' not initialized`);
         return;
     }
     
-    // If manually triggered, pause auto-slide
-    if (isManual && isAutoSliding) {
-        pauseAutoSlide();
+    // If manually triggered, pause auto-slide for this carousel
+    if (isManual && carouselData.isAutoSliding) {
+        pauseAutoSlide(carouselId);
     }
     
-    currentSlideIndex += direction;
-
-    //console.log('Current slide index before bounds check:', currentSlideIndex); // Debug log
+    carouselData.currentSlideIndex += direction;
 
     // Loop around if we go past the bounds
-    if (currentSlideIndex >= totalSlides) {
-        currentSlideIndex = 0;
-    } else if (currentSlideIndex < 0) {
-        currentSlideIndex = totalSlides - 1;
+    if (carouselData.currentSlideIndex >= carouselData.totalSlides) {
+        carouselData.currentSlideIndex = 0;
+    } else if (carouselData.currentSlideIndex < 0) {
+        carouselData.currentSlideIndex = carouselData.totalSlides - 1;
     }
 
-    //console.log('Final slide index:', currentSlideIndex); // Debug log
-    showSlide(currentSlideIndex);
+    showSlide(carouselData.currentSlideIndex, carouselId);
 }
 
-// Function to go to a specific slide
-function currentSlide(index) {
-    if (!slides || totalSlides === 0) {
-        console.log('Cannot go to slide - carousel not initialized'); // Debug log
+// Function to go to a specific slide for a specific carousel
+function currentSlide(index, carouselId = 'left') {
+    const carouselData = carousels[carouselId];
+    if (!carouselData || !carouselData.slides || carouselData.totalSlides === 0) {
+        console.log(`Cannot go to slide - carousel '${carouselId}' not initialized`);
         return;
     }
     
-    currentSlideIndex = index - 1; // Convert from 1-based to 0-based index
-    //console.log('Going to slide:', currentSlideIndex); // Debug log
-    showSlide(currentSlideIndex);
+    carouselData.currentSlideIndex = index - 1; // Convert from 1-based to 0-based index
+    showSlide(carouselData.currentSlideIndex, carouselId);
 }
 
 // Auto-slider functionality with pause on manual interaction
-let autoSlideInterval;
-let isAutoSliding = false;
-
-// Optional: Auto-advance carousel every 5 seconds
 function startAutoSlide() {
     // Check if current page is main.html
     const currentPage = window.location.pathname.split('/').pop();
     if (currentPage !== 'main.html') {
-        //console.log('Not on main.html, not starting auto-slide'); // Debug log
         return;
     }
 
-    console.log('Starting auto-slide'); // Debug log
-    if (autoSlideInterval) {
-        clearInterval(autoSlideInterval);
-    }
+    console.log('Starting auto-slide for all carousels');
     
-    autoSlideInterval = setInterval(() => {
-        changeSlide(1);
-    }, 5000);
-    isAutoSliding = true;
+    Object.keys(carousels).forEach(carouselId => {
+        const carouselData = carousels[carouselId];
+        
+        if (carouselData.autoSlideInterval) {
+            clearInterval(carouselData.autoSlideInterval);
+        }
+        
+        carouselData.autoSlideInterval = setInterval(() => {
+            changeSlide(1, false, carouselId);
+        }, 5000);
+        carouselData.isAutoSliding = true;
+    });
 }
 
-// Function to pause auto-slide when user interacts manually
-function pauseAutoSlide() {
-    console.log('Pausing auto-slide'); // Debug log
-    if (autoSlideInterval) {
-        clearInterval(autoSlideInterval);
-        isAutoSliding = false;
+// Function to pause auto-slide for a specific carousel when user interacts manually
+function pauseAutoSlide(carouselId) {
+    // Only pause auto-slide for the left carousel
+    if (carouselId !== 'left') {
+        return;
+    }
+    
+    console.log(`Pausing auto-slide for carousel '${carouselId}'`);
+    const carouselData = carousels[carouselId];
+    
+    if (carouselData && carouselData.autoSlideInterval) {
+        clearInterval(carouselData.autoSlideInterval);
+        carouselData.isAutoSliding = false;
         
-        // Resume auto-slide after 15 seconds
+        // Resume auto-slide after 10 seconds
         setTimeout(() => {
-            if (!isAutoSliding) {
-                startAutoSlide();
+            if (!carouselData.isAutoSliding) {
+                carouselData.autoSlideInterval = setInterval(() => {
+                    changeSlide(1, false, carouselId);
+                }, 5000);
+                carouselData.isAutoSliding = true;
+                console.log(`Resuming auto-slide for carousel '${carouselId}'`);
             }
         }, 10000);
     }
 }
-
-startAutoSlide();
