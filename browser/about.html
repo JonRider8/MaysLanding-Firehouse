@@ -14,7 +14,14 @@
             <ul>
                 <li><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></li>
                 <li><a href="main.html">HOME</a></li>
-                <li><a href="about.html" class="current-page">ABOUT</a></li>
+                <li class="dropdown">
+                    <a href="about.html" class="dropbtn current-page">ABOUT</a>
+                    <div class="dropdown-content">
+                        <a href="about.html?section=company-info">Company Info</a>
+                        <a href="about.html?section=apparatus">Apparatus</a>
+                        <a href="about.html?section=history">Our History</a>
+                    </div>
+                </li>
                 <li><a href="events.html">EVENTS</a></li>
                 <li><a href="apparel.html">APPAREL</a></li>
                 <li><a href="education.html">EDUCATION</a></li>
@@ -23,24 +30,26 @@
                 <li><a href="join.html">JOIN</a></li>
             </ul>
         </nav>
+        
         <div class="content-container">
-            <div class="about-page-header"> 
+            
+            <!---<div class="about-page-header"> 
                 <h1>Click on a truck below to learn more about:</h1>
                 <h2>Current Company Info, Apparatus, Our History</h2>
-            </div>
-
-            <!-- Interactive Image Map -->
+            </div>--->
+            
+            
             <div class="description">
-                <div style="position: relative; float: left; margin-right: 1rem; margin-bottom: 1rem; margin-left: -1.5rem; margin-top: -1.5rem">
+            <!-- Current Company Info Section -->
+            <div class="current-info">
+                <h2>Current Company Info</h2>
+                <!-- Interactive Image Map -->
                     <img src="../images/interactive-image.webp" alt="Firehouse Interactive Image" class="interactive-image">
-                    <div class="hotspot hotspot-circle current-hotspot" id="left-firetruck" title="Click to learn Current Company Info"></div>
-                    <div class="hotspot hotspot-circle" id="middle-firetruck" title="Click to learn Apparatus"></div>
-                    <div class="hotspot hotspot-circle" id="right-firetruck" title="Click to learn Our History"></div>
-                </div>
-                    
-                <!-- Current Company Info Section -->
-                <div class="current-info">
-                    <h2>Current Company Info</h2>
+                    <!--<div style="position: relative; float: left; margin-right: 1rem; margin-bottom: 1rem; margin-left: -1.5rem; margin-top: -1.5rem">
+                        <div class="hotspot hotspot-circle current-hotspot" id="left-firetruck" title="Click to learn Current Company Info"></div>
+                        <div class="hotspot hotspot-circle" id="middle-firetruck" title="Click to learn Apparatus"></div>
+                        <div class="hotspot hotspot-circle" id="right-firetruck" title="Click to learn Our History"></div>
+                    </div>-->
                     <p>We are proudly located at the corner of Reliance Avenue and Mill Street in the heart of Mays Landing, New Jersey. As one of four fire companies serving the Township of Hamilton in Atlantic County, we are dedicated to protecting the lives and property of our community. In addition to serving the residents of Hamilton, we also provide mutual aid to surrounding towns and fire departments across the region when needed.
                         </p>
                     <p>Established in 1894, the Mays Landing Fire Department is one of the oldest and most respected fire companies in the area. Our long-standing tradition of service is built on a foundation of dedication, courage, and community spirit. We are a 100% volunteer organization, and our members undergo the same rigorous training and certification as professional, paid firefighters. Every member of our team is fully qualified and ready to respond to emergencies with skill, professionalism, and heart.
@@ -52,19 +61,31 @@
                         </p>
 
                     <h2>Meet Our Chief</h2>
-                    <h3 id="chief-name">Chief: John Smith</h3>
-                    <img src="../images/temp/temp-profile.webp" alt="Fire Chief John Smith" class="chief-image">
-                    <p>Bio: John Smith has been serving as the Fire Chief since 2020. With over 20 years of experience in firefighting and emergency services, he is dedicated to ensuring the safety of the community.
-                        </p>
-                    <p>To get in contact with Chief John Smith, you can reach out via:
-                        </p>
-                    <ul>
-                        <li>&#128386; Email: <a href="mailto:Contact@Mayslandingfire.org">Contact@Mayslandingfire.org</a></li>
-                        <li>&#128383; Phone: (609) 625-1628</li>
-                    </ul>
+                    <div class="chief-section">
+                        <img src="../images/temp/temp-profile.webp" alt="Fire Chief Lou DiMartine" class="chief-image">
+                        <div class="chief-content">
+                            <h3 id="chief-name">Chief: Lou DiMartine</h3>
+                            <p>Bio: Lou DiMartine has been serving as the Fire Chief since 2020. With over 20 years of experience in firefighting and emergency services, he is dedicated to ensuring the safety of the community.
+                                </p>
+                            <p>To get in contact with Chief Lou DiMartine, you can reach out via:
+                                </p>
+                            <ul>
+                                <li>&#128386; Email: <a href="mailto:Contact@Mayslandingfire.org">Contact@Mayslandingfire.org</a></li>
+                                <li>&#128383; Phone: (609) 625-1628</li>
+                            </ul>
+                        </div>
+                    </div>
 
                     <h2>Our Coverage Area</h2>
-                    <img src="../images/coverage.webp" alt="Coverage Area Map" class="coverage-map">
+                    <div class="coverage-section">
+                        <img src="../images/coverage.webp" alt="Coverage Area Map" class="coverage-map">
+                        <div class="coverage-content">
+                            <p>Our primary response area covers the greater Mays Landing and Mizpah area, including the Township of Hamilton and surrounding communities. We are committed to providing prompt and effective emergency services to all residents within our jurisdiction.
+                            </p>
+                            <p>We also provide mutual aid to neighboring communities when needed, ensuring a coordinated response to larger incidents.
+                            </p>
+                        </div>
+                    </div>
 
                 </div>
 
@@ -82,6 +103,7 @@
                         <h3 id="cascade-18-17" class="apparatus-item">Cascade 18-17</h3>
                         <h3 id="car-18-10" class="apparatus-item">Car 18-10</h3>
                         <h3 id="car-18-11" class="apparatus-item">Car 18-11</h3>
+                        <h3 id="truck-tbd" class="apparatus-item">TBD</h3>
                     </div>
 
                     <div class="apparatus-info">
@@ -114,20 +136,422 @@
                             </ul>
                             <p>These hose configurations allow for rapid water supply and effective fire attack in a variety of scenarios.
                                 </p>
+
+                            <h4>Ready When Needed</h4>
+                            <p>Every component of Ladder 18-15 is built with one goal in mind: serving our community efficiently and effectively. It remains a key part of our response capability, ready to perform when every second counts.
+                                </p>
+                        </div>
+
+                        <div id="engine-18-12-info">
+                            <h3 class="apparatus-title">Engine 18-12</h3>
+                            <p>Engine 18-12 is a dependable workhorse in our fleet, built to handle a wide range of fire suppression and support roles. Manufactured by Pierce in 2006, this Enforcer model serves as both a Type 1 Engine and a Type 1 Power Generator, making it an essential part of our frontline response.
+                                </p>
+
+                            <h4>Built to Perform</h4>
+                            <p>Powered by a C-9 Caterpillar engine, Engine 18-12 is equipped with a 1,500 GPM single-stage pump and a 750-gallon water tank, giving crews the capacity to attack fires quickly and sustain operations until additional resources arrive.
+                                </p>
+
+                            <h4>Lighting and Power</h4>
+                            <p>Engine 18-12 features a 20 kW onboard generator and multiple lighting systems to keep scenes fully illuminated:
+                                </p>
+                            <ul>
+                                <li>(1) 5,400-watt light tower</li>
+                                <li>(2) 750-watt scene lights</li>
+                                <li>(2) 750-watt tripod lights</li>
+                                <li>(2) 750-watt portable lights</li>
+                            </ul>
+
+                            <h4>Hose Loadout</h4>
+                            <p>The truck carries a versatile hose configuration to meet a variety of firefighting needs:
+                            </p>
+                            <ul>
+                                <li>1,000 feet of 5" supply hose</li>
+                                <li>500 feet of 3" supply hose</li>
+                                <li>250 feet of 2.5" attack hose</li>
+                                <li>300 feet of 1¾" attack line</li>
+                                <li>Two 200-foot 1¾" attack lines</li>
+                                <li>150 feet of 1¾" attack line</li>
+                            </ul>
+
+                            <h4>A Reliable First Responder</h4>
+                            <p>The Mays Landing Fire Department's Engine 18-12 is a reliable first responder, equipped to handle a wide range of emergencies. Every feature of Engine 18-12 is designed with efficiency, adaptability, and safety in mind. Whether supplying water, powering tools, or lighting a scene, this engine is ready to perform when the community needs it most.
+                                </p>
+                        </div>
+
+                        <div id="squad-18-16-info">
+                            <h3 class="apparatus-title">Squad 18-16</h3>
+                           <p>Squad 18-16 is one of the most versatile apparatus in our fleet, capable of performing multiple roles at any emergency scene. Built by Pierce in 2017, this Enforcer model is equipped as a Type 1 Pumper, Light Unit, Cascade Unit, Heavy Rescue Unit, and Power Generator.                          
+                            </p>
+
+                            <h4>Built to Perform</h4>
+                            <p>Powered by a 450 hp Cummins L9 engine, Squad 18-16 features a 1,500 GPM single-stage pump and a 750-gallon water tank, providing the ability to quickly deliver and sustain an effective fire attack.                              
+                                </p>
+
+                            <h4>Lighting and Power</h4>
+                            <p>To ensure safe and efficient operations in low-light conditions, Squad 18-16 is equipped with a 15 kW generator, Onan hydraulic and portable systems, and multiple lighting options:
+                                </p>
+                            
+                            <ul>
+                                <li>NightScan 6,000-watt light tower</li>
+                                <li>(2) 500-watt tripod lights</li>
+                                <li>(6) 750-watt portable lights</li>
+                            </ul>
+
+                            <h4>Hose Loadout</h4>
+                            <p>The truck carries a range of hose sizes for both supply and attack operations:
+                                </p>
+                            <ul>
+                                <li>600 feet of 5" supply hose</li>
+                                <li>200 feet of 3" supply hose</li>
+                                <li>200 feet of 2.5" attack hose</li>
+                                <li>Two 200-foot 1¾" attack lines</li>
+                            </ul>
+
+                            <h4>Ready for Any Challenge</h4>
+                            <p>With its combination of pumping power, rescue capabilities, lighting, and onboard air cascade system, Squad 18-16 is built to handle a wide variety of emergencies. It stands ready to respond whenever and wherever the community needs it most.
+                                </p>
+                            </div>
+
+                        <div id="tanker-18-19-info">
+                            <h3 class="apparatus-title">Tanker 18-19</h3>
+                           <p>Tanker 18-19 is a critical asset for supplying large volumes of water to fire scenes, especially in areas without nearby hydrants. Built in 1996 by 4-Guys/HME, this 1871 Series unit serves as both a Type 1 Water Tender and a Type 2 Power Generator.
+                                </p>
+
+                            <h4>Built to Perform</h4>
+                            <p>Powered by a C-9 Caterpillar engine, Tanker 18-19 is equipped with a 1,500 GPM pump and an impressive 2,500-gallon water tank, making it ideal for sustained water supply operations.
+                                </p>
+
+                            <h4>Lighting and Power</h4>
+                            <p>For nighttime and low-visibility responses, the truck is equipped with a 3 kW generator and scene lighting, including:
+                                </p>
+                            <ul>
+                                <li>(2) 500-watt scene lights</li>
+                            </ul>
+
+                            <h4>Hose Loadout</h4>
+                            <p>Tanker 18-19 carries a versatile selection of hoses to support both supply and attack operations:
+                                </p>
+                            <ul>
+                                <li>1,500 feet of 5" supply hose</li>
+                                <li>500 feet of 3" supply hose</li>
+                                <li>300 feet of 2.5" attack hose</li>
+                                <li>300 feet of 1¾" attack line</li>
+                                <li>Two 200-foot 1¾" attack lines</li>
+                                <li>150 feet of 1¾" attack line</li>
+                            </ul>
+
+                            <h4>Reliable Water Supply</h4>
+                            <p>With its high-capacity tank, powerful pump, and dependable design, Tanker 18-19 ensures that our crews have the water they need, wherever it’s needed most.
+                                </p>
+                        </div>
+
+                        <div id="cascade-18-17-info">
+                            <h3 class="apparatus-title">Cascade 18-17</h3>
+                            <p>Cascade 18-17 is a vital resource for firefighter safety, providing on-scene breathing air support and lighting during extended incidents. Built in 1992 by Ford, this Allegheny model functions as a Type 1 Breathing Support Unit, Light Unit, and Power Generator.
+                                </p>
+
+                            <h4>Built to Support</h4>
+                            <p>Equipped with a 10 kW generator, Cascade 18-17 ensures a reliable power supply for its air systems and lighting equipment, making it an essential unit for prolonged operations.
+                                </p>
+
+                            <h4>Lighting Capability</h4>
+                            <p>To maintain safe working conditions in low-light situations, the truck features a range of powerful lighting equipment:
+                                </p>
+                            <ul>
+                                <li>(1) 5,400-watt light tower</li>
+                                <li>(2) 500-watt tripod lights</li>
+                                <li>(2) 750-watt tripod lights</li>
+                                <li>(4) 750-watt portable lights</li>
+                            </ul>
+
+                            <h4>Essential Scene Support</h4>
+                            <p>Whether replenishing air cylinders, providing scene lighting, or supplying portable power, Cascade 18-17 plays a critical role in supporting our crews during challenging incidents.                        
+                                </p>
+                        </div>
+
+                        <div id="car-18-10-info">
+                            <h3 class="apparatus-title">Car 18-10</h3>
+                            <p>Car 18-10 serves as a dedicated command vehicle, providing mobility, communication, and coordination capabilities for incident commanders. Built in 2018 by Ford, this F-150 is designed for rapid response to any emergency scene.
+                                </p>
+
+                            <h4>Built for Command</h4>
+                            <p>As a Type 1 Command Vehicle, Car 18-10 is equipped to support on-scene decision-making and resource management. Its design allows incident commanders to arrive quickly, assess conditions, and direct operations effectively.                                
+                                </p>
+
+                            <h4>Coordinating the Response</h4>
+                            <p>Car 18-10 is an essential part of our fleet’s command structure, ensuring that leadership is present and equipped wherever it’s needed most.
+                                </p>
+                        </div>
+
+                        <div id="car-18-11-info">
+                            <h3 class="apparatus-title">Car 18-11</h3>
+                            <p>Car 18-11 is a versatile command vehicle, built to ensure that incident commanders can respond quickly and manage operations effectively. Manufactured in 2016 by Ford, this Utility Police Interceptor is designed for both speed and capability in emergency situations.
+                                </p>
+
+                            <h4>Built for Command</h4>
+                            <p>As a Type 1 Command Vehicle, Car 18-11 is equipped to support on-scene leadership, communication, and coordination. Its design allows for rapid deployment to any incident, providing the mobility and resources needed to direct operations.
+                                </p>
+
+                            <h4>Always Ready</h4>
+                            <p>Car 18-11 plays a vital role in ensuring our command staff can be where they are needed most, bringing the tools and support required for effective incident management.
+                                </p>
+                        </div>
+
+                        <div id="truck-tbd-info">
+                            <h3 class="apparatus-title">To Be Delivered</h3>
+                            <p>Anticipated for delivery in September 2025, this Sutphen Monarch Custom Tanker will be a powerful addition to our fleet. Designed as a Type 1 Water Tender, Type 1 Fire Engine, and Type 2 Power Generator, it will provide exceptional water supply, pumping power, and scene support capabilities.
+                                </p>
+
+                            <h4>Built to Perform</h4>
+                            <p>Powered by a Cummins X15 605HP engine, this apparatus will feature a 2,000 GPM pump and a 2,500-gallon water tank, ensuring sustained fire suppression in both urban and rural settings.
+                                </p>
+
+                            <h4>Lighting and Power</h4>
+                            <p>With an 8 kW generator and a full array of lighting, this truck will keep scenes illuminated and operations running smoothly:                                
+                                </p>
+                            <ul>
+                                <li>(9) FRC Spectra scene lights</li>
+                                <li>Willburt light tower</li>
+                            </ul>
+
+                            <h4>Hose Loadout</h4>
+                            <p>This tanker will be equipped with a versatile hose configuration to handle both supply and attack operations:                                
+                                </p>
+                            <ul>
+                                <li>1,500 feet of 5" supply hose</li>
+                                <li>500 feet of 3" supply hose</li>
+                                <li>Two 250-foot 2.5" attack hoses</li>
+                                <li>Two 300-foot 1¾" attack hoses</li>
+                                <li>One 200-foot 1¾" attack hose</li>
+                                <li>Two 150-foot 1¾" attack hoses</li>
+                            </ul>
+
+                            <h4>Enhancing Our Capabilities</h4>
+                            <p>Once delivered, the Sutphen Monarch Custom Tanker will expand our operational reach, improve rural water delivery, and provide advanced scene lighting and pumping performance for the community we serve.                                
+                                </p>
                         </div>
                     </div>
-                        
                 </div>
 
                 <!-- History Section -->
                 <div class="history">
                     <h2>Our History</h2>
-                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla non molestie dolor. Ut tempus vulputate nisl, id lobortis ex egestas et. Curabitur auctor magna vitae blandit tincidunt. Nulla lobortis sed purus non fringilla. Sed luctus accumsan tempor. Donec diam diam, bibendum vestibulum molestie id, porttitor et ex. Fusce ante lectus, volutpat non posuere quis, consequat quis erat. Vestibulum pellentesque scelerisque risus sit amet imperdiet. Donec sapien diam, convallis vel hendrerit tincidunt, consequat sed tellus. Proin vitae semper elit, in scelerisque nisi. Proin metus diam, dignissim a consequat ac, tristique et sem. Pellentesque dignissim sollicitudin porttitor. Pellentesque sapien metus, cursus in eros et, tincidunt elementum leo. Maecenas elementum nunc feugiat dictum volutpat. Cras lacinia porta pulvinar. Fusce maximus massa vitae elit interdum, vitae porta purus luctus.
-                        </p>
-                    <p>Nunc nec velit non turpis posuere porta. Morbi interdum mollis luctus. Nunc non erat lorem. Nam et tristique diam. Suspendisse pharetra euismod dolor nec elementum. Proin pretium molestie justo, a commodo nunc efficitur in. Integer mollis sit amet metus a euismod. Curabitur efficitur convallis eros. Nam rutrum accumsan fermentum. Cras venenatis ligula vel ligula aliquam, eu ultrices velit faucibus. Sed a leo neque.
-                        </p>
-                    <p>Aliquam gravida felis sit amet ante iaculis dictum. Integer elementum mattis ligula eget posuere. Pellentesque bibendum tortor sed velit tempor convallis. Morbi iaculis auctor iaculis. Cras ac ligula pretium, porttitor metus vel, posuere sapien. Etiam malesuada et justo sit amet dignissim. Sed risus dolor, lacinia non euismod nec, posuere sit amet ante. Proin ullamcorper nisl sit amet ultricies feugiat. Integer commodo nec elit quis cursus. Suspendisse mollis tortor at orci aliquam, ac tincidunt diam egestas.
-                        </p>
+
+                    <h3>1894</h3>
+                        <h4>Hope Fire Company</h4>
+                        <p>First fire department in Mays Landing. Their equipment consisted of a hand pumper, hose and buckets.
+                            </p>
+
+                    <h3>1903</h3>
+                        <h4>March 23</h4>
+                        <p>Hamilton Township Committee met in various taverns and homes in the area, on this day the Township Committee met in Veals Opera House on Main Street.
+                            </p>
+
+                        <h4>March 28</h4>
+                        <p>Hamilton Township Committee met in Library Hall.
+                            </p>
+
+                        <p>The Township rented Library Hall for meetings in the amount of $36 per year. This money was given to the Hope Fire Company. This same year the Township negotiated and paid the fire company $1 and accepted the deed and real estate for the property which Library Hall was located.
+                            </p>
+
+                    <h3>1907</h3>
+                        <h4>July 1</h4>
+                        <p>Hope Fire Company had been disbanded.
+                            </p>
+
+                        <h4>July 3</h4>
+                        <p>First meeting and formation of Reliance Hose Co. No. 1. President William Weir, Vice President Charles Makepeace, Secretary Lewis C Cramer, Treasurer Harrison Wilson, Chief Emanuel C Shaner, Foreman George Kraemer, Assistant Foreman Daniel Marshalee.
+                            </p>
+
+                        <p>Members included Dr. Charles Saulsberry, Rev. Theodore McCormick, Enoch Johnson, William M. Taylor, Dorie D Hoover, Harry Jenkins, William Ripley Sr., Roy E Beach, Arthur G Cramer, John Pratt, Martin Ingersoll, Charles E. Remmey, Elva Kendall, Albert C Abbot, Dominick Myers, Henry Stowe, James Barrett, Otto Pack, Ira Smith, Thomas W Barrett, Winfield Estelow and William McClure.
+                            </p>
+
+                        <p>The company had 3 substations; Sugar Hill, Main Street & Mill Street and the County building on Main Street. The majority of men came from the Hope Fire Company.
+                            </p>    
+
+                        <p>The fire company along with the Township realized the need to have water close by to extinguish the fires and both agreed to start locating “fire plugs” in the town. This coincided with the dedication of the new Water Company building located on Farragut Avenue. Insurance rates on homes and businesses decreased with the fire plugs.
+                            </p>
+
+                    <h3>1913</h3>
+                        <h4>September 11</h4>
+                        <p>Reliance Hose Company No. 1 was incorporated. At this time the fire company was still located in Library Hall.
+                            </p>
+
+                    <h3>1914</h3>
+                        <h4>January 5</h4>
+                        <p>Company purchased hose cart and 250 feet of hose.
+                            </p>
+
+                        <h4>June 6</h4>
+                        <p>Company’s first motorized piece of equipment: 40 HP Garford Chemical Wagon, 35mph top speed. Hopefully this piece of equipment would provide fire protection for dwellings within a 5 mile radius of Mays Landing. Around this time an additional group was formed called the Everready Hook and Ladder Company.
+                            </p>
+
+                    <h3>1917</h3>
+                        <p>Lewis W. Cramer became Chief.                        
+                            </p>
+
+                    <h3>1918</h3>
+                        <p>Roy E. Beach became Chief.                      
+                            </p>
+
+                    <h3>1919</h3>
+                        <p>Walter A. Mahnke became Chief.
+                            </p>
+
+                        <h4>May 19</h4>
+                        <p>Company took delivery of a new Ford Chemical Wagon.
+                            </p>
+
+                    <h3>1920</h3>
+                        <h4>April</h4>
+                        <p>Company took delivery of a new 1922 GMC Hale Pumper.
+                            </p>
+
+                    <h3>1924</h3>
+                        <p>George T. Yetter became Chief.
+                            </p>
+
+                    <h3>1927</h3>
+                        <p>Moved into firehouse on Cape May Avenue.
+                            </p>
+
+                    <h3>1931</h3>
+                        <p>John Newcomb rebuilt a 1927 Buick and equipped the piece with two 50 gallon chemical tanks.
+                            </p>
+
+                    <h3>1943</h3>
+                        <h4>April 5</h4>
+                        <p>Carl Luderitz (16), Ralph Luderitz (17), Alfred Ingersoll (19) and Bill Hoover (27) lost their lives fighting an out of control forest fire in Mullica Township.
+                            </p>
+
+                    <h3>1947</h3>
+                        <p>Company took delivery of a Great Eastern Pumper.
+                            </p>
+
+                    <h3>1949</h3>
+                        <p>Diamond “T” was purchased.
+                            </p>
+
+                    <h3>1950</h3>
+                        <p>Charles Voigt Jr. – Killed by a fall while fighting a fire.
+                            </p>
+
+                    <h3>1964</h3>
+                        <p>James R. Hoover became Chief.
+                            </p>
+
+                    <h3>1966</h3>
+                        <p>Company purchased a 1966 Ford Pumper.
+                            </p>
+
+                    <h3>1969</h3>
+                        <p>Paul Taylor became Chief.
+                            </p>
+
+                    <h3>1971</h3>
+                        <p>Mack C. Harris became Chief.
+                            </p>
+
+                    <h3>1973</h3>
+                        <p>John R. Houck became Chief.
+                            </p>
+ 
+                    <h3>1974</h3>
+                        <h4>September</h4>
+                        <p>Moved into our current fire house. The bell displayed in our entrance way was part of the alarm system used by the Hope Fire Company in 1895.
+                            </p>
+                        <h4>September</h4>
+                        <p>GMC 1000 GPM Pumper (former 18-16) was bought by the Fire Department.
+                            </p>
+
+                    <h3>1981</h3>
+                        <p>E-One Pumper (former 18-12) and Mobile Cascade Unit (former 18-17) were purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>1986</h3>
+                        <p>Michael Errickson became Chief.
+                            </p>
+                        <p>E-One 110′ Aerial Ladder (18-15) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>1990</h3>
+                        <p>E-One 1500 GPM Pumper (18-13) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>1992</h3>
+                        <p>Ford F-450 Mobile Cascade Unit (1-017) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>1993</h3>
+                        <p>James Morris Jr. became Chief.
+                            </p>
+
+                    <h3>1994</h3>
+                        <p>Michael Errickson became Chief.
+                            </p>
+
+                    <h3>1996</h3>
+                        <p>4-Guys 1500 GPM Tanker/Pumper (18-19) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>2000</h3>
+                        <p>Eustace Eggie 3rd became Chief.
+                            </p>
+
+                    <h3>2004</h3>
+                        <p>Robert J. Valasek became Chief.
+                            </p>
+
+                    <h3>2006</h3>
+                        <p>Pierce Enforcer 1500 GPM Pumper (18-12) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>2006</h3>
+                        <p>Pierce Enforcer 1500 GPM Pumper (18-12) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>2006</h3>
+                        <p>Pierce Enforcer 1500 GPM Pumper (18-12) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>2007</h3>
+                        <p>David Connelly became Chief.
+                            </p>
+
+                    <h3>2007</h3>
+                        <p>Mays Landing Fire Department celebrates it’s 100th anniversary.
+                            </p>
+                        <p>Pierce Velocity 105' Ladder (18-15) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>2011</h3>
+                        <p>John Sauerwald became Chief.
+                            </p>
+
+                    <h3>2015</h3>
+                        <p>John Sauerwald became Chief.
+                            </p>
+
+                    <h3>2017</h3>
+                        <p>Robert Hamilton became Chief.
+                            </p>
+                        <p>2017 Ford Utility Police Interceptor (18-11) was purchased by the Township of Hamilton.
+                            </p>
+                        <p>Lou DiMartine became Chief.
+                            </p>
+                        <p>Pierce Enforcer PUC Squad (18-16) was purchased by the Township of Hamilton.
+                            </p>
+
+                    <h3>2020</h3>
+                        <p>Ford F-150 Pickup (18-10) was purchased by the Township of Hamilton.
+                            </p>
+
+                        <p>Ford F-150 Pickup (18-10) was purchased by the Township of Hamilton.
+                            </p>
+
+                        <p>Mizpah section is added to Mays Landing Fire's primary response area.
+                            </p>
+
                 </div>
             </div>
         </div> 
