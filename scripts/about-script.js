@@ -1,4 +1,4 @@
-let hotspots, currentHotSpot, apparatusItems, currentApparatus;
+let hotspots, currentHotSpot, apparatusItems, currentApparatus, aboutSectionButtons, yearButtons;
 
 // Initialize hotspots and currentHotSpot on DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const urlParams = new URLSearchParams(window.location.search);
     const section = urlParams.get('section');
     
+    /*
     // Initialize hotspots
     hotspots = document.querySelectorAll(".hotspot");
     hotspots.forEach(hotspot => {
@@ -22,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function() {
             //console.log(`Current hotspot initialized: ${currentHotSpot.id}`); // Debug log
         }
     }
+    */
     
     // Initialize apparatus items
     apparatusItems = document.querySelectorAll(".apparatus-item");
@@ -40,6 +42,21 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
     
+    // Initialize year timeline buttons
+    yearButtons = document.querySelectorAll(".years li");
+    yearButtons.forEach(button => {
+        button.addEventListener("click", function() {
+            const yearId = this.id;
+            changeActiveYear(yearId);
+        });
+    });
+    
+    // Initialize drag functionality for years timeline
+    initializeYearsDragScroll();
+    
+    // Set 1894 as the default active year
+    initializeHistoryTimeline();
+    
     // Handle URL parameter to show specific section
     if (section) {
         showSectionFromDropdown(section);
@@ -47,6 +64,19 @@ document.addEventListener("DOMContentLoaded", function() {
         // Default to showing company info
         showSectionFromDropdown('company-info');
     }
+
+    // Initialize about section buttons
+    aboutSectionButtons = document.querySelectorAll(".page-select button");
+    aboutSectionButtons.forEach(button => {
+        button.addEventListener("click", function() {
+            const buttonClass = this.className;
+            console.log(`Changing section - Button Class: ${buttonClass}`);
+            changeShownSection(buttonClass);
+        });
+    });
+    
+    // Initialize button text on page load
+    updateNavigationButtonText();
 });
 
 // Function to show section based on dropdown selection
@@ -75,6 +105,45 @@ function showSectionFromDropdown(sectionName) {
             // Default to company info
             if (currentInfo) currentInfo.style.display = "block";
             break;
+    }
+    
+    // Update button text after changing section
+    updateNavigationButtonText();
+}
+
+// Function to update navigation button text based on current section
+function updateNavigationButtonText() {
+    const prevButton = document.querySelector(".prev-page");
+    const nextButton = document.querySelector(".next-page");
+    
+    if (!prevButton || !nextButton) return;
+    
+    const currentInfo = document.querySelector(".current-info");
+    const apparatus = document.querySelector(".apparatus");
+    const history = document.querySelector(".history");
+    
+    const sectionNames = ['Company Info', 'Apparatus', 'History'];
+    let currentSectionIndex = -1;
+    
+    // Determine current section
+    if (currentInfo && currentInfo.style.display === "block") {
+        currentSectionIndex = 0;
+    } else if (apparatus && apparatus.style.display === "block") {
+        currentSectionIndex = 1;
+    } else if (history && history.style.display === "block") {
+        currentSectionIndex = 2;
+    }
+    
+    if (currentSectionIndex >= 0) {
+        // Calculate prev and next section names with circular navigation
+        const prevIndex = currentSectionIndex > 0 ? currentSectionIndex - 1 : sectionNames.length - 1;
+        const nextIndex = currentSectionIndex < sectionNames.length - 1 ? currentSectionIndex + 1 : 0;
+        
+        // Update button text
+        prevButton.textContent = `← ${sectionNames[prevIndex]}`;
+        nextButton.textContent = `${sectionNames[nextIndex]} →`;
+        
+        console.log(`Updated buttons - Prev: ${sectionNames[prevIndex]}, Next: ${sectionNames[nextIndex]}`);
     }
 }
 
@@ -200,4 +269,169 @@ function updateContentForApparatus(itemId) {
         }
     });
 
+};
+
+function changeShownSection(buttonId) {
+    const currentInfo = document.querySelector(".current-info");
+    const apparatus = document.querySelector(".apparatus");
+    const history = document.querySelector(".history");
+
+    const sectionsArr = [currentInfo, apparatus, history];
+    const sectionNames = ['company-info', 'apparatus', 'history'];
+    
+    // Find the currently visible section
+    const currentSectionIndex = sectionsArr.findIndex(section => 
+        section && section.style.display === "block"
+    );
+    
+    console.log(`Current section index: ${currentSectionIndex}`); // Debug log
+
+    let newSectionIndex = currentSectionIndex;
+
+    // Determine new section based on button clicked
+    if (buttonId === 'prev-page') {
+        newSectionIndex = currentSectionIndex > 0 ? currentSectionIndex - 1 : sectionsArr.length - 1;
+        console.log(`Previous page - moving to section: ${sectionNames[newSectionIndex]}`);
+    } else if (buttonId === 'next-page') {
+        newSectionIndex = currentSectionIndex < sectionsArr.length - 1 ? currentSectionIndex + 1 : 0;
+        console.log(`Next page - moving to section: ${sectionNames[newSectionIndex]}`);
+    } else {
+        console.log(`Unknown button: ${buttonId}`);
+        return;
+    }
+
+    // Use the existing showSectionFromDropdown function for consistency
+    showSectionFromDropdown(sectionNames[newSectionIndex]);
 }
+
+// ===== HISTORY TIMELINE FUNCTIONS =====
+
+// Function to initialize the history timeline with 1890s as default
+function initializeHistoryTimeline() {
+    // Hide all year details first
+    const allYearDetails = document.querySelectorAll(".year-details");
+    allYearDetails.forEach(detail => {
+        detail.style.display = "none";
+        detail.classList.remove("active");
+    });
+    
+    // Remove active class from all year buttons
+    const allYearButtons = document.querySelectorAll(".years li");
+    allYearButtons.forEach(button => {
+        button.classList.remove("active");
+    });
+    
+    // Show 1890s by default
+    const year1890sButton = document.querySelector("#year-1890s");
+    const year1890sDetails = document.querySelector('.year-details[id="year-1890s"]');
+    
+    if (year1890sButton) {
+        year1890sButton.classList.add("active");
+    }
+    
+    if (year1890sDetails) {
+        year1890sDetails.style.display = "block";
+        year1890sDetails.classList.add("active");
+    }
+    
+    console.log("History timeline initialized with 1890s as default");
+}
+
+// Function to change the active year in the timeline
+function changeActiveYear(yearId) {
+    // Remove active class from all year buttons
+    const allYearButtons = document.querySelectorAll(".years li");
+    allYearButtons.forEach(button => {
+        button.classList.remove("active");
+    });
+    
+    // Hide all year details
+    const allYearDetails = document.querySelectorAll(".year-details");
+    allYearDetails.forEach(detail => {
+        detail.style.display = "none";
+        detail.classList.remove("active");
+    });
+    
+    // Add active class to clicked year button
+    const clickedButton = document.querySelector(`#${yearId}`);
+    if (clickedButton) {
+        clickedButton.classList.add("active");
+    }
+    
+    // Show corresponding year details (find by matching ID)
+    const yearDetails = document.querySelector(`.year-details[id="${yearId}"]`);
+    if (yearDetails) {
+        yearDetails.style.display = "block";
+        yearDetails.classList.add("active");
+        console.log(`Showing details for: ${yearId}`);
+    } else {
+        console.log(`No details found for: ${yearId}`);
+    }
+    
+    console.log(`Active year changed to: ${yearId}`);
+}
+
+// ===== YEARS TIMELINE DRAG SCROLL FUNCTIONALITY =====
+
+function initializeYearsDragScroll() {
+    const yearsUl = document.querySelector('.years ul');
+    if (!yearsUl) return;
+    
+    let isDragging = false;
+    let startX;
+    let scrollLeft;
+    
+    // Mouse events
+    yearsUl.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.pageX - yearsUl.offsetLeft;
+        scrollLeft = yearsUl.scrollLeft;
+        yearsUl.style.cursor = 'grabbing';
+        e.preventDefault();
+    });
+    
+    yearsUl.addEventListener('mouseleave', () => {
+        isDragging = false;
+        yearsUl.style.cursor = 'grab';
+    });
+    
+    yearsUl.addEventListener('mouseup', () => {
+        isDragging = false;
+        yearsUl.style.cursor = 'grab';
+    });
+    
+    yearsUl.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - yearsUl.offsetLeft;
+        const walk = (x - startX) * 2; // Increase scroll speed
+        yearsUl.scrollLeft = scrollLeft - walk;
+    });
+    
+    // Touch events for mobile
+    yearsUl.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        startX = e.touches[0].pageX - yearsUl.offsetLeft;
+        scrollLeft = yearsUl.scrollLeft;
+    });
+    
+    yearsUl.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+    
+    yearsUl.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.touches[0].pageX - yearsUl.offsetLeft;
+        const walk = (x - startX) * 2;
+        yearsUl.scrollLeft = scrollLeft - walk;
+    });
+    
+    // Prevent text selection during drag
+    yearsUl.addEventListener('selectstart', (e) => {
+        e.preventDefault();
+    });
+    
+    console.log("Years drag scroll functionality initialized");
+}
+

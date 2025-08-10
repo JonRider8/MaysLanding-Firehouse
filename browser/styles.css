@@ -94,7 +94,7 @@ ul, ol {
     transition: all 0.3s ease; 
 }
 
-.navbar ul li a:hover:not(.current-page):not(.dropdown a) {
+.navbar ul li:not(#logo) a:hover:not(.current-page):not(.dropdown a) {
     background-color: rgba(255, 255, 255, 0.2);
     padding: 1em 2em;
     border-radius: 12px;
@@ -742,12 +742,15 @@ header {
 
 .about-page .content-container h2 {
     font-size: 2rem;
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
+    margin-top: 2rem;
     text-align: center;
     font-family: "Bebas Neue", sans-serif;
     font-weight: 400;
     font-style: normal;
     color: #F49F0A;
+    text-decoration: none;
+    text-transform: capitalize;
 }
 
 .about-page .content-container h3 {
@@ -760,7 +763,7 @@ header {
     color: #F49F0A;
 }
 
-.about-page .content-container p:not(.chief-content p) {
+.about-page .content-container p:not(.chief-content p):not(.year-details p) {
     font-size: 1.2rem;
     text-align: center;
     margin-bottom: 1rem;
@@ -780,6 +783,13 @@ header {
 
 .current-info {
     display: block;
+}
+
+.current-info p {
+    margin-bottom: 1rem;
+    margin-right: 2rem;
+    line-height: 1.6;
+    text-align: left;
 }
 
 #chief-name {
@@ -1042,6 +1052,201 @@ header {
 .history {
     display: none;
 }
+
+/* ===== HISTORY TIMELINE STYLES ===== */
+.years {
+    border-radius: 12px;
+    padding: 1rem 0;
+    margin: 2rem 0;
+    overflow: hidden;
+    position: relative;
+    min-width: 97vw;
+    overflow-x: hidden;
+}
+
+.years ul {
+    display: flex;
+    flex-direction: row;
+    gap: 2rem;
+    list-style: none;
+    padding: 0 2rem;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: thin; 
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    cursor: grab;
+    user-select: none;
+    white-space: nowrap;
+    width: 95vw;
+    
+}
+
+.years ul::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+    
+}
+
+.years ul::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.years ul::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.years ul::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.years ul:active {
+    cursor: grabbing;
+}
+
+.years li {
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.4);
+    padding: .75rem 1rem;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 2rem;
+    font-weight: bold;
+    transition: all 0.4s ease;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+    min-width: 50px;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    margin-bottom: 1rem;
+}
+
+.years li:hover {
+    color: rgba(255, 255, 255, 0.8);
+    border-color: rgba(244, 159, 10, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.years li.active {
+    background-color: rgba(244, 159, 10, 0.9);
+    color: #333;
+    font-weight: bold;
+    border-color: #F49F0A;
+    box-shadow: 0 4px 15px rgba(244, 159, 10, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.year-details {
+    display: none;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 1rem 0;
+    border-left: 4px solid #F49F0A;
+    min-width: 90vw;
+}
+
+.year-details.active {
+    display: block;
+    animation: fadeInUp 0.4s ease;
+}
+
+.year-details h4 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 1.5rem;
+    color: #F49F0A;
+    margin-bottom: 1rem;
+    margin-top: 1.5rem;
+}
+
+.year-details h4:first-child {
+    margin-top: 0;
+}
+
+.year-details p {
+    color: #fff;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    text-align: left;
+}
+
+.year-details img {
+    max-width: 400px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    margin: 1rem 0;
+    display: block;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-select {
+    background-color: #303633;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 2rem;
+    margin-top: -2rem;
+    margin-bottom: -2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.page-select button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.75em 1.5em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-select button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 1em 2em;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform: scale(1.02);
+}
+
+.page-select button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-select button:disabled:hover {
+    background: none;
+    padding: 0.75em 1.5em;
+    transform: none;
+    box-shadow: none;
+}
+
 /* ===== FOOTER STYLES ===== */
 footer {
     text-align: center;
