@@ -21,6 +21,19 @@ document.addEventListener('DOMContentLoaded', function() {
             isAutoSliding: false
         };
         
+        // Add click events to middle carousel images for lightbox
+        if (carouselId === 'middle') {
+            slides.forEach(slide => {
+                const img = slide.querySelector('img');
+                if (img) {
+                    img.style.cursor = 'pointer';
+                    img.addEventListener('click', function() {
+                        openCarouselLightbox(this, slides);
+                    });
+                }
+            });
+        }
+        
         console.log(`Carousel '${carouselId}' initialized with ${slides.length} slides`);
         showSlide(0, carouselId);
     });
@@ -89,6 +102,9 @@ function currentSlide(index, carouselId = 'left') {
     
     carouselData.currentSlideIndex = index - 1; // Convert from 1-based to 0-based index
     showSlide(carouselData.currentSlideIndex, carouselId);
+    
+    // Note: Lightbox functionality removed from indicator clicks
+    // Only direct image clicks will open the lightbox
 }
 
 // Auto-slider functionality with pause on manual interaction
@@ -139,5 +155,100 @@ function pauseAutoSlide(carouselId) {
                 console.log(`Resuming auto-slide for carousel '${carouselId}'`);
             }
         }, 10000);
+    }
+}
+
+// ===== CAROUSEL LIGHTBOX FUNCTIONALITY =====
+
+function openCarouselLightbox(clickedImage, allSlides) {
+    // Create lightbox modal if it doesn't exist
+    let modal = document.querySelector('.lightbox-modal');
+    if (!modal) {
+        modal = createCarouselLightboxModal();
+        document.body.appendChild(modal);
+    }
+    
+    // Clear previous content
+    modal.innerHTML = `
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-main-image" src="${clickedImage.src}" alt="${clickedImage.alt}">
+        <div class="lightbox-thumbnails"></div>
+    `;
+    
+    const mainImage = modal.querySelector('.lightbox-main-image');
+    const thumbnailsContainer = modal.querySelector('.lightbox-thumbnails');
+    const closeBtn = modal.querySelector('.lightbox-close');
+    
+    // Create thumbnails for all carousel images
+    allSlides.forEach((slide, index) => {
+        const img = slide.querySelector('img');
+        if (img) {
+            const thumbnail = document.createElement('img');
+            thumbnail.src = img.src;
+            thumbnail.alt = img.alt;
+            thumbnail.className = 'lightbox-thumbnail';
+            
+            // Mark the clicked image as active
+            if (img === clickedImage) {
+                thumbnail.classList.add('active');
+            }
+            
+            // Add click event to thumbnail
+            thumbnail.addEventListener('click', function() {
+                // Update main image
+                mainImage.src = this.src;
+                mainImage.alt = this.alt;
+                
+                // Update active thumbnail
+                modal.querySelectorAll('.lightbox-thumbnail').forEach(thumb => {
+                    thumb.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+            
+            thumbnailsContainer.appendChild(thumbnail);
+        }
+    });
+    
+    // Close button functionality
+    closeBtn.addEventListener('click', closeCarouselLightbox);
+    
+    // Close when clicking outside the image
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeCarouselLightbox();
+        }
+    });
+    
+    // Close with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeCarouselLightbox();
+        }
+    });
+    
+    // Show the modal
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+}
+
+function createCarouselLightboxModal() {
+    const modal = document.createElement('div');
+    modal.className = 'lightbox-modal';
+    return modal;
+}
+
+function closeCarouselLightbox() {
+    const modal = document.querySelector('.lightbox-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+        
+        // Remove modal after animation
+        setTimeout(() => {
+            if (modal.parentNode) {
+                modal.parentNode.removeChild(modal);
+            }
+        }, 300);
     }
 }

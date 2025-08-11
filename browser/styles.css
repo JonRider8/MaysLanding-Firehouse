@@ -477,15 +477,19 @@ header {
     padding: 0;
     position: relative;
     height: 500px;
+    width: 100%;
+    aspect-ratio: 1 / 32;
 }
 
 .mid-sections .carousel-slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     border-radius: 12px;
     margin-bottom: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    display: block;
 }
 
 /* Enhanced arrow buttons for middle section carousel */
@@ -1049,11 +1053,110 @@ header {
     display: none;
 }
 
+/* ===== LIGHTBOX STYLES ===== */
+.lightbox {
+    width: 150px;
+    height: 150px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 0.5rem;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.2);
+}
+
+.lightbox:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.lightbox-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.lightbox-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.lightbox-main-image {
+    max-width: 80%;
+    max-height: 60%;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    margin-bottom: 2rem;
+}
+
+.lightbox-thumbnails {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 800%;
+}
+
+.lightbox-thumbnail {
+    width: 150px;
+    height: 100px;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    border: 2px solid transparent;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* Smaller thumbnails for carousel lightbox */
+.lightbox-modal .lightbox-thumbnails .lightbox-thumbnail {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.lightbox-thumbnail:hover,
+.lightbox-thumbnail.active {
+    opacity: 1;
+    transform: scale(1.05);
+    border-color: #F49F0A;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 3rem;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    z-index: 2001;
+    transition: color 0.3s ease;
+}
+
+.lightbox-close:hover {
+    color: #F49F0A;
+}
+
+/* ===== HISTORY TIMELINE STYLES ===== */
 .history {
     display: none;
 }
 
-/* ===== HISTORY TIMELINE STYLES ===== */
 .years {
     border-radius: 12px;
     padding: 1rem 0;

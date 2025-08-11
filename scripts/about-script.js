@@ -1,4 +1,13 @@
-let hotspots, currentHotSpot, apparatusItems, currentApparatus, aboutSectionButtons, yearButtons;
+let hotspots, currentHotSpot, apparatusItems, current    // Initialize drag functionality for years timeline
+    initializeYearsDragScroll();
+    
+    // Set 1890s as the default active year
+    initializeHistoryTimeline();
+    
+    // Initialize lightbox functionality
+    initializeLightbox();
+    
+    // Handle URL parameter to show specific sectionus, aboutSectionButtons, yearButtons;
 
 // Initialize hotspots and currentHotSpot on DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
@@ -195,6 +204,9 @@ function updateContentForHotspot(hotspotId) {
 }
 */
 
+// === APPARATUS FUNCTIONS ===
+
+// Function to change the current apparatus item
 function changeApparatusItem(itemId) {
     if (currentApparatus) {
         currentApparatus.classList.remove("current-apparatus");
@@ -251,14 +263,9 @@ function updateContentForApparatus(itemId) {
             break;
         default:
             console.log(`No content available for apparatus item: ${itemId}`); // Debug log
-            ladder.style.display = "none";
-            engine.style.display = "none";
-            squad.style.display = "none";
-            tanker.style.display = "none";
-            cascade.style.display = "none";
-            car1.style.display = "none";
-            car2.style.display = "none";
-            apparatusInfo.style.display = "none";
+            infoArr.forEach(item => {
+                item.style.display = 'none';
+            });
             break;
     }
 
@@ -271,6 +278,117 @@ function updateContentForApparatus(itemId) {
 
 };
 
+
+// ===== LIGHTBOX FUNCTIONALITY =====
+
+function initializeLightbox() {
+    // Get all lightbox images
+    const lightboxImages = document.querySelectorAll('.lightbox');
+    
+    lightboxImages.forEach(image => {
+        image.addEventListener('click', function() {
+            openLightbox(this);
+        });
+    });
+    
+    console.log("Lightbox functionality initialized");
+}
+
+function openLightbox(clickedImage) {
+    // Find the parent container to get all related images
+    const parentContainer = clickedImage.closest('.apparatus-info > div') || 
+                          clickedImage.closest('.year-details') || 
+                          clickedImage.parentElement;
+    
+    const allImages = parentContainer.querySelectorAll('.lightbox');
+    
+    // Create lightbox modal if it doesn't exist
+    let modal = document.querySelector('.lightbox-modal');
+    if (!modal) {
+        modal = createLightboxModal();
+        document.body.appendChild(modal);
+    }
+    
+    // Clear previous content
+    modal.innerHTML = `
+        <span class="lightbox-close">&times;</span>
+        <img class="lightbox-main-image" src="${clickedImage.src}" alt="${clickedImage.alt}">
+        <div class="lightbox-thumbnails"></div>
+    `;
+    
+    const mainImage = modal.querySelector('.lightbox-main-image');
+    const thumbnailsContainer = modal.querySelector('.lightbox-thumbnails');
+    const closeBtn = modal.querySelector('.lightbox-close');
+    
+    // Create thumbnails for all images
+    allImages.forEach((img, index) => {
+        const thumbnail = document.createElement('img');
+        thumbnail.src = img.src;
+        thumbnail.alt = img.alt;
+        thumbnail.className = 'lightbox-thumbnail';
+        
+        // Mark the clicked image as active
+        if (img === clickedImage) {
+            thumbnail.classList.add('active');
+        }
+        
+        // Add click event to thumbnail
+        thumbnail.addEventListener('click', function() {
+            // Update main image
+            mainImage.src = this.src;
+            mainImage.alt = this.alt;
+            
+            // Update active thumbnail
+            modal.querySelectorAll('.lightbox-thumbnail').forEach(thumb => {
+                thumb.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+        
+        thumbnailsContainer.appendChild(thumbnail);
+    });
+    
+    // Close button functionality
+    closeBtn.addEventListener('click', closeLightbox);
+    
+    // Close when clicking outside the image
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeLightbox();
+        }
+    });
+    
+    // Close with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+    
+    // Show the modal
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+}
+
+function createLightboxModal() {
+    const modal = document.createElement('div');
+    modal.className = 'lightbox-modal';
+    return modal;
+}
+
+function closeLightbox() {
+    const modal = document.querySelector('.lightbox-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+        
+        // Clean up event listeners
+        document.removeEventListener('keydown', arguments.callee);
+    }
+}
+
+// === SECTION CHANGE FUNCTIONS ===
+
 function changeShownSection(buttonId) {
     const currentInfo = document.querySelector(".current-info");
     const apparatus = document.querySelector(".apparatus");
@@ -282,7 +400,7 @@ function changeShownSection(buttonId) {
     // Find the currently visible section
     const currentSectionIndex = sectionsArr.findIndex(section => 
         section && section.style.display === "block"
-    );
+    );    
     
     console.log(`Current section index: ${currentSectionIndex}`); // Debug log
 
@@ -298,11 +416,11 @@ function changeShownSection(buttonId) {
     } else {
         console.log(`Unknown button: ${buttonId}`);
         return;
-    }
+    }    
 
     // Use the existing showSectionFromDropdown function for consistency
     showSectionFromDropdown(sectionNames[newSectionIndex]);
-}
+}    
 
 // ===== HISTORY TIMELINE FUNCTIONS =====
 
@@ -313,13 +431,13 @@ function initializeHistoryTimeline() {
     allYearDetails.forEach(detail => {
         detail.style.display = "none";
         detail.classList.remove("active");
-    });
+    });    
     
     // Remove active class from all year buttons
     const allYearButtons = document.querySelectorAll(".years li");
     allYearButtons.forEach(button => {
         button.classList.remove("active");
-    });
+    });    
     
     // Show 1890s by default
     const year1890sButton = document.querySelector("#year-1890s");
@@ -327,15 +445,15 @@ function initializeHistoryTimeline() {
     
     if (year1890sButton) {
         year1890sButton.classList.add("active");
-    }
+    }    
     
     if (year1890sDetails) {
         year1890sDetails.style.display = "block";
         year1890sDetails.classList.add("active");
-    }
+    }    
     
     console.log("History timeline initialized with 1890s as default");
-}
+}    
 
 // Function to change the active year in the timeline
 function changeActiveYear(yearId) {
@@ -343,20 +461,20 @@ function changeActiveYear(yearId) {
     const allYearButtons = document.querySelectorAll(".years li");
     allYearButtons.forEach(button => {
         button.classList.remove("active");
-    });
+    });    
     
     // Hide all year details
     const allYearDetails = document.querySelectorAll(".year-details");
     allYearDetails.forEach(detail => {
         detail.style.display = "none";
         detail.classList.remove("active");
-    });
+    });    
     
     // Add active class to clicked year button
     const clickedButton = document.querySelector(`#${yearId}`);
     if (clickedButton) {
         clickedButton.classList.add("active");
-    }
+    }    
     
     // Show corresponding year details (find by matching ID)
     const yearDetails = document.querySelector(`.year-details[id="${yearId}"]`);
@@ -366,10 +484,10 @@ function changeActiveYear(yearId) {
         console.log(`Showing details for: ${yearId}`);
     } else {
         console.log(`No details found for: ${yearId}`);
-    }
+    }    
     
     console.log(`Active year changed to: ${yearId}`);
-}
+}    
 
 // ===== YEARS TIMELINE DRAG SCROLL FUNCTIONALITY =====
 
@@ -388,17 +506,17 @@ function initializeYearsDragScroll() {
         scrollLeft = yearsUl.scrollLeft;
         yearsUl.style.cursor = 'grabbing';
         e.preventDefault();
-    });
+    });    
     
     yearsUl.addEventListener('mouseleave', () => {
         isDragging = false;
         yearsUl.style.cursor = 'grab';
-    });
+    });    
     
     yearsUl.addEventListener('mouseup', () => {
         isDragging = false;
         yearsUl.style.cursor = 'grab';
-    });
+    });    
     
     yearsUl.addEventListener('mousemove', (e) => {
         if (!isDragging) return;
@@ -406,18 +524,18 @@ function initializeYearsDragScroll() {
         const x = e.pageX - yearsUl.offsetLeft;
         const walk = (x - startX) * 2; // Increase scroll speed
         yearsUl.scrollLeft = scrollLeft - walk;
-    });
+    });    
     
     // Touch events for mobile
     yearsUl.addEventListener('touchstart', (e) => {
         isDragging = true;
         startX = e.touches[0].pageX - yearsUl.offsetLeft;
         scrollLeft = yearsUl.scrollLeft;
-    });
+    });    
     
     yearsUl.addEventListener('touchend', () => {
         isDragging = false;
-    });
+    });    
     
     yearsUl.addEventListener('touchmove', (e) => {
         if (!isDragging) return;
@@ -425,13 +543,13 @@ function initializeYearsDragScroll() {
         const x = e.touches[0].pageX - yearsUl.offsetLeft;
         const walk = (x - startX) * 2;
         yearsUl.scrollLeft = scrollLeft - walk;
-    });
+    });    
     
     // Prevent text selection during drag
     yearsUl.addEventListener('selectstart', (e) => {
         e.preventDefault();
-    });
+    });    
     
     console.log("Years drag scroll functionality initialized");
-}
+}    
 
