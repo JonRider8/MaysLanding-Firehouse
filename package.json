@@ -1,0 +1,15 @@
+{
+  "name": "mayslanding-firehouse",
+  "version": "1.0.0",
+  "description": "Website for the Mays Landing Firehouse",
+  "license": "ISC",
+  "author": "Jon Rider",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "run"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.5"
+  }
+}

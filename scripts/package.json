@@ -1,0 +1,27 @@
+{
+  "name": "mays-landing-firehouse-hall-rental",
+  "version": "1.0.0",
+  "description": "Website Mays Landing Fire Company",
+  "main": "server.js",
+  "scripts": {
+    "start": "start server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "nodemailer": "^6.9.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "keywords": [
+    "hall-rental",
+    "fire-company",
+    "email",
+    "form"
+  ],
+  "author": "Mays Landing Fire Company",
+  "license": "ISC"
+}

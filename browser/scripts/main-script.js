@@ -102,9 +102,6 @@ function currentSlide(index, carouselId = 'left') {
     
     carouselData.currentSlideIndex = index - 1; // Convert from 1-based to 0-based index
     showSlide(carouselData.currentSlideIndex, carouselId);
-    
-    // Note: Lightbox functionality removed from indicator clicks
-    // Only direct image clicks will open the lightbox
 }
 
 // Auto-slider functionality with pause on manual interaction

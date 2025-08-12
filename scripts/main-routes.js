@@ -1,0 +1,72 @@
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const router = express.Router();
+
+// Route to serve main.html
+router.get('/', async (req, res) => {
+    try {
+        const mainHtmlPath = path.join(__dirname, '../browser/main.html');
+        
+        // Check if file exists
+        if (fs.existsSync(mainHtmlPath)) {
+            res.sendFile(mainHtmlPath);
+        } else {
+            res.status(404).send('main.html not found');
+        }
+    } catch (error) {
+        console.error('Error serving main.html:', error);
+        res.status(500).send('Server error');
+    }
+});
+
+// Route to serve about.html
+router.get('/about', async (req, res) => {
+    try {
+        const aboutHtmlPath = path.join(__dirname, '../browser/about.html');
+
+        // Check if file exists
+        if (fs.existsSync(aboutHtmlPath)) {
+            res.sendFile(aboutHtmlPath);
+        } else {
+            res.status(404).send('about.html not found');
+        }
+    } catch (error) {
+        console.error('Error serving about.html:', error);
+        res.status(500).send('Server error');
+    }
+});
+
+// Route to serve events.html
+router.get('/events', async (req, res) => {
+    try {
+        const eventsHtmlPath = path.join(__dirname, '../browser/events.html');
+
+        if (fs.existsSync(eventsHtmlPath)) {
+            res.sendFile(eventsHtmlPath);
+        } else {
+            res.status(404).send('events.html not found');
+        }
+    } catch (error) {
+        console.error('Error serving events.html:', error);
+        res.status(500).send('Server error');
+    }
+});
+
+// Route to serve hall-rental.html
+router.get('/hall-rental', async (req, res) => {
+    try {
+        const hallRentalHtmlPath = path.join(__dirname, '../browser/hall-rental.html');
+
+        if (fs.existsSync(hallRentalHtmlPath)) {
+            res.sendFile(hallRentalHtmlPath);
+        } else {
+            res.status(404).send('hall-rental.html not found');
+        }
+    } catch (error) {
+        console.error('Error serving hall-rental.html:', error);
+        res.status(500).send('Server error');
+    }
+});
+
+module.exports = router;

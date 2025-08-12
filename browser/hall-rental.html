@@ -4,64 +4,158 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mays Landing Firehouse</title>
-    <link rel="stylesheet" href="styles.css">
-    <script src="scripts.js" defer></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/scripts/hall-rental-script.js" defer></script>
 </head>
 <body>
     <div class="hall-rental-page">
         <nav class="navbar" >
             <ul>
-                <li id="logo"><a href="main.html"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></li>
-                <li><a href="main.html">HOME</a></li>
+                <li id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></li>
+                <li><a href="/" class="current-page">HOME</a></li>
                 <li class="dropdown">
-                    <a href="about.html" class="dropbtn">ABOUT</a>
+                    <a href="/about">ABOUT</a>
                     <div class="dropdown-content">
-                        <a href="about.html?section=company-info">Company Info</a>
-                        <a href="about.html?section=apparatus">Apparatus</a>
-                        <a href="about.html?section=history">Our History</a>
+                        <a href="/about?section=company-info">Company Info</a>
+                        <a href="/about?section=apparatus">Apparatus</a>
+                        <a href="/about?section=history">Our History</a>
                     </div>
                 </li>
-                <li><a href="events.html">EVENTS</a></li>
-                <li><a href="apparel.html">APPAREL</a></li>
-                <li><a href="education.html">EDUCATION</a></li>
-                <li><a href="donation.html">DONATION</a></li>
-                <li ><a class="current-page" href="hall-rental.html">HALL RENTAL</a></li>
-                <li><a href="join.html">JOIN</a></li>
+                <li><a href="/events">EVENTS</a></li>
+                <li><a href="/apparel">APPAREL</a></li>
+                <li><a href="/education">EDUCATION</a></li>
+                <li><a href="/donation">DONATION</a></li>
+                <li><a href="/hall-rental">HALL RENTAL</a></li>
+                <li><a href="/join">JOIN</a></li>
             </ul>
         </nav>
             <div class="content-container">
-                <h1>Reliance Hall – Mays Landing Fire Company</h1>
-                <h2>Host Your Next Event in Style</h2>
-                <p>Reliance Hall offers comfortable seating for up to 126 guests with tables and chairs, making it the perfect venue for everything from intimate baby showers to large wedding receptions. The space was fully renovated in 2017 and includes a spacious, well-equipped kitchen for all your catering needs.</p>
+                <h1>Reliance Hall – Mays Landing Fire Company</h1> 
+                <div class="hall-rental-layout">
+                    <div class="hall-rental-info">
+                        <h2>Hall Features</h2>
+                        <ul>
+                            <li><strong>Capacity:</strong> 126 guests (with tables & chairs)</li>
+                            <li><strong>Size:</strong> 40' x 50' main hall</li>
+                            <li><strong>Tables & Chairs:</strong> (7) 96" rectangular tables, (13) 72" round tables, and 150 folding chairs</li>
+                            <li><strong>Smoke-Free Facility</strong></li>
+                        </ul>
 
-                <h2>Hall Features</h2>
-                <ul>
-                    <li><strong>Capacity:</strong> 126 guests (with tables & chairs)</li>
-                    <li><strong>Size:</strong> 40' x 50' main hall</li>
-                    <li><strong>Tables & Chairs:</strong> (7) 96" rectangular tables, (13) 72" round tables, and 150 folding chairs</li>
-                    <li><strong>Smoke-Free Facility</strong></li>
-                </ul>
+                        <h2>Kitchen Amenities</h2>
+                        <ul>
+                            <li>Large commercial 2-door refrigerator</li>
+                            <li>Full commercial sink</li>
+                            <li>10-burner commercial range with 2 ovens</li>
+                            <li>Commercial ice machine</li>
+                            <li>Food service room (14' x 24')</li>
+                        </ul>
 
-                <h2>Kitchen Amenities</h2>
-                <ul>
-                    <li>Large commercial 2-door refrigerator</li>
-                    <li>Full commercial sink</li>
-                    <li>10-burner commercial range with 2 ovens</li>
-                    <li>Commercial ice machine</li>
-                    <li>Food service room (14' x 24')</li>
-                </ul>
+                        <h2>Rental Rates</h2>
+                        <ul>
+                            <li>$600 for 4-hour rental ($150 for each additional hour)</li>
+                            <li>$1,200 full-day rental (14 hours, 8 AM – 10 PM)</li>
+                            <li>$200 refundable security deposit (returned if no damage)</li>
+                        </ul>
 
-                <h2>Rental Rates</h2>
-                <ul>
-                    <li>$600 for 4-hour rental ($150 for each additional hour)</li>
-                    <li>$1,200 full-day rental (14 hours, 8 AM – 10 PM)</li>
-                    <li>$200 refundable security deposit (returned if no damage)</li>
-                </ul>
+                        <h2>Booking Information</h2>
+                        <p>Reliance Hall is now open for reservations.</p>
+                        <p>&#128386; Email: Hall@MaysLandingFire.org</p>
+                        <p>&#128383; Call: 640-201-8733</p>
+                    </div>
+                    <div class="hall-carousels">
+                        <div class="hall-use-carousel">
+                            <div class="carousel-container" data-carousel="hall-use">
+                                <div class="carousel">
+                                    <div class="carousel-slide active">
+                                        <img src="../images/hall/in-use/hall-cpr.jpg" alt="Group CPR Training">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="../images/hall/in-use/hall-hazmat-training.jpg" alt="Large Crowd Hazmat Training">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="../images/hall/in-use/hall-kids.jpg" alt="Kids and Parents Community Event">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="../images/hall/in-use/hall-setup-1.jpg" alt="Hall in Use - Event 4">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="../images/hall/in-use/hall-setup-2.jpg" alt="Hall in Use - Event 5">
+                                    </div>
+                                </div>
+                                <button class="carousel-btn prev-btn" onclick="moveSlide(-1, 'hall-use')">‹</button>
+                                <button class="carousel-btn next-btn" onclick="moveSlide(1, 'hall-use')">›</button>
+                                <div class="carousel-indicators">
+                                    <span class="indicator active" onclick="currentSlide(1, 'hall-use')"></span>
+                                    <span class="indicator" onclick="currentSlide(2, 'hall-use')"></span>
+                                    <span class="indicator" onclick="currentSlide(3, 'hall-use')"></span>
+                                    <span class="indicator" onclick="currentSlide(4, 'hall-use')"></span>
+                                    <span class="indicator" onclick="currentSlide(5, 'hall-use')"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hall-empty-carousel">
+                            <div class="carousel-container" data-carousel="hall-empty">
+                                <div class="carousel">
+                                    <div class="carousel-slide active">
+                                        <img src="../images/hall/empty/hall-empty-1.jpg" alt="Empty Hall Layout - View 1">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="../images/hall/empty/hall-empty-2.jpg" alt="Empty Hall Layout - View 2">
+                                    </div>
+                                    <div class="carousel-slide">
+                                        <img src="../images/hall/empty/hall-empty-3.jpg" alt="Empty Hall Layout - View 3">
+                                    </div>
+                                </div>
+                                <button class="carousel-btn prev-btn" onclick="moveSlide(-1, 'hall-empty')">‹</button>
+                                <button class="carousel-btn next-btn" onclick="moveSlide(1, 'hall-empty')">›</button>
+                                <div class="carousel-indicators">
+                                    <span class="indicator active" onclick="currentSlide(1, 'hall-empty')"></span>
+                                    <span class="indicator" onclick="currentSlide(2, 'hall-empty')"></span>
+                                    <span class="indicator" onclick="currentSlide(3, 'hall-empty')"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rental-form">
+                            <h2>Rental Form</h2>
+                            <form action="#" method="post">
+                                <label for="name">Name:</label>
+                                <input type="text" id="name" name="name" required>
 
-                <h2>Booking Information</h2>
-                <p>Reliance Hall is now open for reservations.</p>
-                <p>&#128386; Email: Hall@MaysLandingFire.org</p>
-                <p>&#128383; Call: 640-201-8733</p>
+                                <label for="phone">Phone Number:</label>
+                                <input type="text" id="phone" name="phone" required>
+
+                                <label for="email">Email:</label>
+                                <input type="email" id="email" name="email" required>
+
+                                <label for="date">Date:</label>
+                                <input type="date" id="date" name="date" required>
+
+                                <label for="time">Amount of Rental Time:</label>
+                                <input type="text" id="time" name="time" required>
+
+                                <label for="TableChairs">Will you Need Tables And Chairs?</label>
+                                <input type="radio" id="TableChairsYes" name="TableChairs" value="yes" required>
+                                <label for="TableChairsYes">Yes</label>
+                                <input type="radio" id="TableChairsNo" name="TableChairs" value="no" required>
+                                <label for="TableChairsNo">No</label>
+
+                                <label for="Kitchen">Will you be using the kitchen?</label>
+                                <input type="radio" id="KitchenYes" name="Kitchen" value="yes" required>
+                                <label for="KitchenYes">Yes</label>
+                                <input type="radio" id="KitchenNo" name="Kitchen" value="no" required>
+                                <label for="KitchenNo">No</label>
+
+                                <label for="comments">Comments:</label>
+                                <textarea id="comments" name="comments" rows="4" required></textarea>
+
+                                <input type="submit" value="Submit">
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                </div>
             </div>
 
         <footer>
