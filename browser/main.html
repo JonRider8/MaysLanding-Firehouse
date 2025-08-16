@@ -13,8 +13,8 @@
 <body>
     <div class="main-page">
         <nav class="navbar" >
+            <div id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></div>
             <ul>
-                <li id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></li>
                 <li><a href="/" class="current-page">HOME</a></li>
                 <li class="dropdown">
                     <a href="/about">ABOUT</a>
@@ -31,7 +31,35 @@
                 <li><a href="/hall-rental">HALL RENTAL</a></li>
                 <li><a href="/join">JOIN</a></li>
             </ul>
+            
+            <!-- Mobile menu button -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
         </nav>
+        
+        <!-- Mobile menu overlay -->
+        <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+            <ul>
+                <li><a href="/" class="current-page">HOME</a></li>
+                <li class="dropdown">
+                    <a href="/about">ABOUT</a>
+                    <div class="dropdown-content">
+                        <a href="/about?section=company-info">Company Info</a>
+                        <a href="/about?section=apparatus">Apparatus</a>
+                        <a href="/about?section=history">Our History</a>
+                    </div>
+                </li>
+                <li><a href="/events">EVENTS</a></li>
+                <li><a href="/apparel">APPAREL</a></li>
+                <li><a href="/education">EDUCATION</a></li>
+                <li><a href="/donation">DONATION</a></li>
+                <li><a href="/hall-rental">HALL RENTAL</a></li>
+                <li><a href="/join">JOIN</a></li>
+            </ul>
+        </div>
         <!-- Parallax Background -->
         <div class="wrapper">
                 <header>

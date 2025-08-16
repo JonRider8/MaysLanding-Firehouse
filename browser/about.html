@@ -14,11 +14,11 @@
 <body>
     <div class="about-page">
         <nav class="navbar" >
+            <div id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></div>
             <ul>
-                <li id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></li>
-                <li><a href="/" class="current-page">HOME</a></li>
+                <li><a href="/" >HOME</a></li>
                 <li class="dropdown">
-                    <a href="/about">ABOUT</a>
+                    <a class="current-page" href="/about">ABOUT</a>
                     <div class="dropdown-content">
                         <a href="/about?section=company-info">Company Info</a>
                         <a href="/about?section=apparatus">Apparatus</a>
@@ -32,7 +32,35 @@
                 <li><a href="/hall-rental">HALL RENTAL</a></li>
                 <li><a href="/join">JOIN</a></li>
             </ul>
+            
+            <!-- Mobile menu button -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
         </nav>
+        
+        <!-- Mobile menu overlay -->
+        <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+            <ul>
+                <li><a href="/" >HOME</a></li>
+                <li class="dropdown">
+                    <a class="current-page" href="/about">ABOUT</a>
+                    <div class="dropdown-content">
+                        <a href="/about?section=company-info">Company Info</a>
+                        <a href="/about?section=apparatus">Apparatus</a>
+                        <a href="/about?section=history">Our History</a>
+                    </div>
+                </li>
+                <li><a href="/events">EVENTS</a></li>
+                <li><a href="/apparel">APPAREL</a></li>
+                <li><a href="/education">EDUCATION</a></li>
+                <li><a href="/donation">DONATION</a></li>
+                <li><a href="/hall-rental">HALL RENTAL</a></li>
+                <li><a href="/join">JOIN</a></li>
+            </ul>
+        </div>
         
         <div class="content-container">
             
@@ -399,7 +427,7 @@
                         <h4>Hope Fire Company</h4>
                         <p>First fire department in Mays Landing. Their equipment consisted of a hand pumper, hose and buckets.
                             </p>
-                        <img src="../images/history/1894-pump.jpg" alt="1894 Hand Pumper">
+                        <img class="lightbox" src="../images/history/1894-pump.jpg" alt="1894 Hand Pumper">
                     </div>
 
                     <div class="year-details" id="year-1900s">
@@ -430,7 +458,7 @@
 
                         <p>The fire company along with the Township realized the need to have water close by to extinguish the fires and both agreed to start locating “fire plugs” in the town. This coincided with the dedication of the new Water Company building located on Farragut Avenue. Insurance rates on homes and businesses decreased with the fire plugs.
                             </p>
-                        <img src="../images/history/1907-reliance.jpg" alt="1907 Reliance Hose Company No. 1">
+                        <img class="lightbox" src="../images/history/1907-reliance.jpg" alt="1907 Reliance Hose Company No. 1">
                     </div>
 
                     <div class="year-details" id="year-1910s">
@@ -463,14 +491,14 @@
                         <h4>May 19, 1919</h4>
                         <p>Company took delivery of a new Ford Chemical Wagon.
                             </p>
-                        <img src="../images/history/1919-wagon.jpg" alt="1919 Ford Chemical Wagon">
+                        <img class="lightbox" src="../images/history/1919-wagon.jpg" alt="1919 Ford Chemical Wagon">
                     </div>
 
                     <div class="year-details" id="year-1920s">
                         <h4>April 1923</h4>
                         <p>Company took delivery of a new 1922 GMC Hale Pumper.
                             </p>
-                        <img src="../images/history/1923-gmc-hale.jpg" alt="1922 GMC Hale Pumper">
+                        <img class="lightbox" src="../images/history/1923-gmc-hale.jpg" alt="1922 GMC Hale Pumper">
 
                         <h4>1924</h4>
                         <p>George T. Yetter became Chief.
@@ -479,7 +507,7 @@
                         <h4>1927</h4>
                         <p>Moved into firehouse on Cape May Avenue.
                             </p>
-                        <img src="../images/history/1927-Station2-1.jpg" alt="1927 Firehouse">
+                        <img class="lightbox" src="../images/history/1927-Station2-1.jpg" alt="1927 Firehouse">
                     </div>
 
                     <div class="year-details" id="year-1930s">
@@ -500,7 +528,7 @@
                         <h4>1949</h4>
                         <p>Diamond “T” was purchased.
                             </p>
-                        <img src="../images/history/1949-diamond.jpg" alt="1949 Diamond T">
+                        <img class="lightbox" src="../images/history/1949-diamond.jpg" alt="1949 Diamond T">
                     </div>  
 
                     <div class="year-details" id="year-1950s">
@@ -517,7 +545,7 @@
                         <h4>1966</h4>
                         <p>Company purchased a 1966 Ford Pumper.
                             </p>
-                        <img src="../images/history/1966-pumper.jpg" alt="1966 Ford Pumper">
+                        <img class="lightbox" src="../images/history/1966-pumper.jpg" alt="1966 Ford Pumper">
 
                         <h4>1969</h4>
                         <p>Paul Taylor became Chief.
@@ -536,11 +564,11 @@
                         <h4>September, 1974</h4>
                         <p>Moved into our current fire house. The bell displayed in our entrance way was part of the alarm system used by the Hope Fire Company in 1895.
                             </p>
-                        <img src="../images/history/1974-Station3-1.jpg" alt="1974 Firehouse">
+                        <img class="lightbox" src="../images/history/1974-Station3-1.jpg" alt="1974 Firehouse">
                         <h4>September, 1974</h4>
                         <p>GMC 1000 GPM Pumper (former 18-16) was bought by the Fire Department.
                             </p>
-                        <img src="../images/history/1974-18-16.jpg" alt="1974 GMC 1000 GPM Pumper">
+                        <img class="lightbox" src="../images/history/1974-18-16.jpg" alt="1974 GMC 1000 GPM Pumper">
                     </div>
 
                     <div class="year-details" id="year-1980s">
@@ -553,19 +581,19 @@
                             </p>
                         <p>E-One 110′ Aerial Ladder (18-15) was purchased by the Township of Hamilton.
                             </p>
-                        <img src="../images/history/1986-18-15.jpg" alt="1986 E-One 110' Aerial Ladder">
+                        <img class="lightbox" src="../images/history/1986-18-15.jpg" alt="1986 E-One 110' Aerial Ladder">
                     </div>
 
                     <div class="year-details" id="year-1990s">
                         <h4>1990</h4>
                         <p>E-One 1500 GPM Pumper (18-13) was purchased by the Township of Hamilton.
                             </p>
-                        <img src="../images/history/1990-18-13.jpg" alt="1990 E-One 1500 GPM Pumper">
+                        <img class="lightbox" src="../images/history/1990-18-13.jpg" alt="1990 E-One 1500 GPM Pumper">
 
                         <h4>1992</h4>
                         <p>Ford F-450 Mobile Cascade Unit (18-17) was purchased by the Township of Hamilton.
                             </p>
-                        <img src="../images/history/1992-18-17.jpg" alt="1992 Ford F-450 Mobile Cascade Unit">
+                        <img class="lightbox" src="../images/history/1992-18-17.jpg" alt="1992 Ford F-450 Mobile Cascade Unit">
 
                         <h4>1993</h4>
                         <p>James Morris Jr. became Chief.
@@ -578,7 +606,7 @@
                         <h4>1996</h4>
                         <p>4-Guys 1500 GPM Tanker/Pumper (18-19) was purchased by the Township of Hamilton.
                             </p>
-                        <img src="../images/history/1996-18-19.jpg" alt="1996 4-Guys 1500 GPM Tanker/Pumper">
+                        <img class="lightbox" src="../images/history/1996-18-19.jpg" alt="1996 4-Guys 1500 GPM Tanker/Pumper">
                     </div>
 
                     <div class="year-details" id="year-2000s">
@@ -593,7 +621,7 @@
                         <h4>2006</h4>
                         <p>Pierce Enforcer 1500 GPM Pumper (18-12) was purchased by the Township of Hamilton.
                             </p>
-                        <img src="../images/history/2006-18-12.jpg" alt="2006 Pierce Enforcer 1500 GPM Pumper">
+                        <img class="lightbox" src="../images/history/2006-18-12.jpg" alt="2006 Pierce Enforcer 1500 GPM Pumper">
 
                         <h4>2007</h4>
                         <p>David Connelly became Chief.
@@ -604,7 +632,7 @@
                                 </p>
                             <p>Pierce Velocity 105' Ladder (18-15) was purchased by the Township of Hamilton.
                                 </p>
-                            <img src="../images/history/2007-18-15.jpg" alt="2007 Pierce Enforcer PUC Squad">
+                            <img class="lightbox" src="../images/history/2007-18-15.jpg" alt="2007 Pierce Enforcer PUC Squad">
                     </div>
 
                     <div class="year-details" id="year-2010s">
@@ -619,24 +647,24 @@
                         <h4>2017</h4>
                         <p>2017 Ford Utility Police Interceptor (18-11) was purchased by the Township of Hamilton.
                             </p>
-                            <img src="../images/history/2017-18-11.jpg" alt="2017 Ford Utility Police Interceptor">
+                            <img class="lightbox" src="../images/history/2017-18-11.jpg" alt="2017 Ford Utility Police Interceptor">
 
                         <p>Lou DiMartine became Chief.
                             </p>
                         <p>Pierce Enforcer PUC Squad (18-16) was purchased by the Township of Hamilton.
                             </p>
-                            <img src="../images/history/2017-18-16.jpg" alt="2017 Pierce Enforcer PUC Squad">
+                            <img class="lightbox" src="../images/history/2017-18-16.jpg" alt="2017 Pierce Enforcer PUC Squad">
                     </div>
                     
                     <div class="year-details" id="year-2020s">
                         <h4>2020</h4>
                         <p>Ford F-150 Pickup (18-10) was purchased by the Township of Hamilton.
                             </p>
-                        <img src="../images/history/2020-18-10.jpg" alt="2020 Ford F-150 Pickup">
+                        <img class="lightbox" src="../images/history/2020-18-10.jpg" alt="2020 Ford F-150 Pickup">
 
                         <p>Mizpah section is added to Mays Landing Fire's primary response area.
                             </p>
-                        <img src="../images/Coverage.webp" alt="Mays Landing Mizpah section coverage">
+                        <img class="lightbox" src="../images/Coverage.webp" alt="Mays Landing Mizpah section coverage">
                     </div>
                 </div>
             </div>

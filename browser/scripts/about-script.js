@@ -1,19 +1,14 @@
-let hotspots, currentHotSpot, apparatusItems, current    // Initialize drag functionality for years timeline
-    initializeYearsDragScroll();
-    
-    // Set 1890s as the default active year
-    initializeHistoryTimeline();
-    
-    // Initialize lightbox functionality
-    initializeLightbox();
-    
-    // Handle URL parameter to show specific sectionus, aboutSectionButtons, yearButtons;
+let hotspots, currentHotSpot, apparatusItems, currentApparatus, aboutSectionButtons, yearButtons;
 
 // Initialize hotspots and currentHotSpot on DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
+    //console.log("Main DOMContentLoaded event fired");
+    
     // Check for URL parameters to determine which section to show
     const urlParams = new URLSearchParams(window.location.search);
     const section = urlParams.get('section');
+    
+    //console.log("URL section parameter:", section);
     
     /*
     // Initialize hotspots
@@ -74,45 +69,150 @@ document.addEventListener("DOMContentLoaded", function() {
         showSectionFromDropdown('company-info');
     }
 
-    // Initialize about section buttons
-    aboutSectionButtons = document.querySelectorAll(".page-select button");
-    aboutSectionButtons.forEach(button => {
-        button.addEventListener("click", function() {
-            const buttonClass = this.className;
-            console.log(`Changing section - Button Class: ${buttonClass}`);
-            changeShownSection(buttonClass);
-        });
-    });
+    // Initialize page navigation properly
+    initializePageNavigation();
     
     // Initialize button text on page load
     updateNavigationButtonText();
+    
+    // Initialize lightbox functionality
+    initializeLightbox();
+
+    // Initialize years drag scroll functionality
+    initializeYearsDragScroll();
 });
 
-// Function to show section based on dropdown selection
-function showSectionFromDropdown(sectionName) {
+// Page navigation functionality - WORKING VERSION
+function initializePageNavigation() {
+    const prevButton = document.querySelector('.prev-page');
+    const nextButton = document.querySelector('.next-page');
+    
+    /*
+    console.log("Initializing page navigation:", {
+        prevButton: !!prevButton,
+        nextButton: !!nextButton
+    });
+    
+    if (!prevButton || !nextButton) {
+        console.log("Page navigation buttons not found");
+        return;
+    }
+        */
+    
+    // Remove any existing event listeners by cloning and replacing
+    const newPrevButton = prevButton.cloneNode(true);
+    const newNextButton = nextButton.cloneNode(true);
+    prevButton.parentNode.replaceChild(newPrevButton, prevButton);
+    nextButton.parentNode.replaceChild(newNextButton, nextButton);
+    
+    // Add click event listeners
+    newPrevButton.addEventListener('click', function() {
+        //console.log("Previous button clicked");
+        changeToAdjacentSection('prev');
+    });
+    
+    newNextButton.addEventListener('click', function() {
+        //console.log("Next button clicked");
+        changeToAdjacentSection('next');
+    });
+}
+
+// === SECTION CHANGE FUNCTIONS ===
+
+function changeToAdjacentSection(direction) {
     const currentInfo = document.querySelector(".current-info");
     const apparatus = document.querySelector(".apparatus");
     const history = document.querySelector(".history");
     
+    const sectionsArr = [currentInfo, apparatus, history];
+    const sectionNames = ['company-info', 'apparatus', 'history'];
+    
+    // Find the currently visible section
+    let currentSectionIndex = -1;
+    for (let i = 0; i < sectionsArr.length; i++) {
+        if (sectionsArr[i] && sectionsArr[i].style.display === "block") {
+            currentSectionIndex = i;
+            break;
+        }
+    }
+    
+    //console.log(`Current section index: ${currentSectionIndex}`);
+    
+    if (currentSectionIndex === -1) {
+        //console.log("No current section found, defaulting to company-info");
+        currentSectionIndex = 0;
+    }
+    
+    // Calculate new section index with circular navigation
+    let newSectionIndex;
+    if (direction === 'prev') {
+        newSectionIndex = currentSectionIndex > 0 ? currentSectionIndex - 1 : sectionNames.length - 1;
+    } else {
+        newSectionIndex = currentSectionIndex < sectionNames.length - 1 ? currentSectionIndex + 1 : 0;
+    }
+    
+    //console.log(`Moving from section ${currentSectionIndex} to section ${newSectionIndex} (${sectionNames[newSectionIndex]})`);
+    
+    // Use existing showSectionFromDropdown function to change sections
+    showSectionFromDropdown(sectionNames[newSectionIndex]);
+}
+
+// Function to show section based on dropdown selection
+function showSectionFromDropdown(sectionName) {
+    //console.log(`showSectionFromDropdown called with: ${sectionName}`);
+    
+    const currentInfo = document.querySelector(".current-info");
+    const apparatus = document.querySelector(".apparatus");
+    const history = document.querySelector(".history");
+    
+    /*
+    console.log("Element selection results:", {
+        currentInfo: !!currentInfo,
+        apparatus: !!apparatus, 
+        history: !!history
+    });
+    */
+    
     // Hide all sections first
-    if (currentInfo) currentInfo.style.display = "none";
-    if (apparatus) apparatus.style.display = "none";
-    if (history) history.style.display = "none";
+    if (currentInfo) {
+        currentInfo.style.display = "none";
+        //console.log("Hidden current-info");
+    }
+    if (apparatus) {
+        apparatus.style.display = "none";
+        //console.log("Hidden apparatus");
+    }
+    if (history) {
+        history.style.display = "none";
+        //console.log("Hidden history");
+    }
     
     // Show the selected section
     switch (sectionName) {
         case "company-info":
-            if (currentInfo) currentInfo.style.display = "block";
+            if (currentInfo) {
+                currentInfo.style.display = "block";
+                //console.log("Showing current-info");
+            }
             break;
         case "apparatus":
-            if (apparatus) apparatus.style.display = "block";
+            if (apparatus) {
+                apparatus.style.display = "block";
+                //console.log("Showing apparatus");
+            }
             break;
         case "history":
-            if (history) history.style.display = "block";
+            if (history) {
+                history.style.display = "block";
+                //console.log("Showing history");
+            }
             break;
         default:
             // Default to company info
-            if (currentInfo) currentInfo.style.display = "block";
+            if (currentInfo) {
+                currentInfo.style.display = "block";
+                //console.log("Showing default current-info");
+            }
             break;
     }
     
@@ -152,9 +252,93 @@ function updateNavigationButtonText() {
         prevButton.textContent = `← ${sectionNames[prevIndex]}`;
         nextButton.textContent = `${sectionNames[nextIndex]} →`;
         
-        console.log(`Updated buttons - Prev: ${sectionNames[prevIndex]}, Next: ${sectionNames[nextIndex]}`);
+       //console.log(`Updated buttons - Prev: ${sectionNames[prevIndex]}, Next: ${sectionNames[nextIndex]}`);
     }
 }
+
+// Mobile menu functionality for about page
+document.addEventListener('DOMContentLoaded', function() {
+    //console.log("About page mobile menu initialization starting");
+    
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+    
+    /*console.log("Mobile menu elements found:", {
+        mobileMenuBtn: !!mobileMenuBtn,
+        mobileMenuOverlay: !!mobileMenuOverlay
+    });
+    */
+
+    // Toggle mobile menu
+    if (mobileMenuBtn && mobileMenuOverlay) {
+        mobileMenuBtn.addEventListener('click', function() {
+            //console.log("Mobile menu button clicked");
+            mobileMenuBtn.classList.toggle('active');
+            mobileMenuOverlay.classList.toggle('active');
+            
+            // Prevent body scrolling when menu is open
+            if (mobileMenuOverlay.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+                //console.log("Mobile menu opened");
+            } else {
+                document.body.style.overflow = '';
+                //console.log("Mobile menu closed");
+            }
+        });
+        
+        // Handle dropdown navigation clicks
+        const dropdownLinks = document.querySelectorAll('.dropdown-content a');
+        //console.log(`Found ${dropdownLinks.length} dropdown links`);
+        
+        dropdownLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault(); // Prevent page navigation
+                
+                const url = new URL(this.href);
+                const section = url.searchParams.get('section');
+                
+                //console.log(`Dropdown link clicked for section: ${section}`);
+                
+                if (section) {
+                    showSectionFromDropdown(section);
+                    // Update URL without page reload
+                    window.history.pushState({}, '', this.href);
+                }
+            });
+        });
+        
+        // Close menu when clicking on overlay
+        mobileMenuOverlay.addEventListener('click', function(e) {
+            if (e.target === mobileMenuOverlay) {
+                mobileMenuBtn.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+        
+        // Close menu when clicking on menu links
+        const menuLinks = mobileMenuOverlay.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenuBtn.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+    }
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            // Reset mobile menu state on larger screens
+            if (mobileMenuBtn && mobileMenuOverlay) {
+                mobileMenuBtn.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+    });
+});
 
 /*
 // Function to change the current hotspot
@@ -204,6 +388,24 @@ function updateContentForHotspot(hotspotId) {
 }
 */
 
+// About page specific functionality
+// Handle section navigation from URL parameters
+function handleSectionNavigation() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const section = urlParams.get('section');
+    
+    if (section) {
+        const sectionElement = document.getElementById(section);
+        if (sectionElement) {
+            sectionElement.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+}
+
+// Initialize section navigation
+handleSectionNavigation();
+
+
 // === APPARATUS FUNCTIONS ===
 
 // Function to change the current apparatus item
@@ -215,7 +417,7 @@ function changeApparatusItem(itemId) {
     if (currentApparatus) {
         currentApparatus.classList.add("current-apparatus");
     }
-    console.log(`Current apparatus changed to: ${itemId}`); // Debug log
+    //console.log(`Current apparatus changed to: ${itemId}`); // Debug log
     updateContentForApparatus(itemId);
 }
 
@@ -235,46 +437,88 @@ function updateContentForApparatus(itemId) {
     apparatusInfo.style.display = "block";
 
     const infoArr = [ladder, engine, squad, tanker, cascade, car1, car2, tbd];
+    
+    //console.log(`Processing itemId: ${itemId}`);
 
-    switch (itemId) {
-        case 'ladder-18-15':
-            ladder.style.display = "block";
-            break;
-        case "engine-18-12":
-            engine.style.display = "block";
-            break;
-        case "squad-18-16":
-            squad.style.display = "block";
-            break;
-        case "tanker-18-19":
-            tanker.style.display = "block";
-            break;
-        case "cascade-18-17":
-            cascade.style.display = "block";
-            break;
-        case "car-18-10":
-            car1.style.display = "block";
-            break;
-        case "car-18-11":
-            car2.style.display = "block";
-            break;
-        case "truck-tbd":
-            tbd.style.display = "block";
-            break;
-        default:
-            console.log(`No content available for apparatus item: ${itemId}`); // Debug log
-            infoArr.forEach(item => {
-                item.style.display = 'none';
-            });
-            break;
-    }
-
-    // Hide all info items except the one corresponding to the selected itemId
+    // First, hide all info items
     infoArr.forEach(item => {
-        if (item && item.id !== itemId + '-info') {
+        if (item) {
             item.style.display = 'none';
         }
     });
+
+    // Then show only the selected item
+    switch (itemId) {
+        case 'ladder-18-15':
+            //console.log("Showing ladder");
+            if (ladder) {
+                ladder.style.display = "block";
+            } else {
+                console.log("Ladder element not found!");
+            }
+            break;
+        case "engine-18-12":
+            //console.log("Showing engine");
+            if (engine) {
+                engine.style.display = "block";
+            } else {
+                console.log("Engine element not found!");
+            }
+            break;
+        case "squad-18-16":
+            //console.log("Showing squad");
+            if (squad) {
+                squad.style.display = "block";
+            } else {
+                console.log("Squad element not found!");
+            }
+            break;
+        case "tanker-18-19":
+            //console.log("Showing tanker");
+            if (tanker) {
+                tanker.style.display = "block";
+            } else {
+                console.log("Tanker element not found!");
+            }
+            break;
+        case "cascade-18-17":
+            //console.log("Showing cascade");
+            if (cascade) {
+                cascade.style.display = "block";
+            } else {
+                console.log("Cascade element not found!");
+            }
+            break;
+        case "car-18-10":
+            //console.log("Showing car1");
+            if (car1) {
+                car1.style.display = "block";
+            } else {
+                console.log("Car1 element not found!");
+            }
+            break;
+        case "car-18-11":
+            //console.log("Showing car2");
+            if (car2) {
+                car2.style.display = "block";
+            } else {
+                console.log("Car2 element not found!");
+            }
+            break;
+        case "truck-tbd":
+            //console.log("Showing tbd");
+            if (tbd) {
+                tbd.style.display = "block";
+            } else {
+                console.log("TBD element not found!");
+            }
+            break;
+        default:
+            //console.log(`No content available for apparatus item: ${itemId}`);
+            break;
+    }
+
+    //console.log(`Finished processing ${itemId}`);
 
 };
 
@@ -298,6 +542,7 @@ function openLightbox(clickedImage) {
     // Find the parent container to get all related images
     const parentContainer = clickedImage.closest('.apparatus-info > div') || 
                           clickedImage.closest('.year-details') || 
+                          clickedImage.closest('.history') ||
                           clickedImage.parentElement;
     
     const allImages = parentContainer.querySelectorAll('.lightbox');
@@ -387,40 +632,7 @@ function closeLightbox() {
     }
 }
 
-// === SECTION CHANGE FUNCTIONS ===
 
-function changeShownSection(buttonId) {
-    const currentInfo = document.querySelector(".current-info");
-    const apparatus = document.querySelector(".apparatus");
-    const history = document.querySelector(".history");
-
-    const sectionsArr = [currentInfo, apparatus, history];
-    const sectionNames = ['company-info', 'apparatus', 'history'];
-    
-    // Find the currently visible section
-    const currentSectionIndex = sectionsArr.findIndex(section => 
-        section && section.style.display === "block"
-    );    
-    
-    console.log(`Current section index: ${currentSectionIndex}`); // Debug log
-
-    let newSectionIndex = currentSectionIndex;
-
-    // Determine new section based on button clicked
-    if (buttonId === 'prev-page') {
-        newSectionIndex = currentSectionIndex > 0 ? currentSectionIndex - 1 : sectionsArr.length - 1;
-        console.log(`Previous page - moving to section: ${sectionNames[newSectionIndex]}`);
-    } else if (buttonId === 'next-page') {
-        newSectionIndex = currentSectionIndex < sectionsArr.length - 1 ? currentSectionIndex + 1 : 0;
-        console.log(`Next page - moving to section: ${sectionNames[newSectionIndex]}`);
-    } else {
-        console.log(`Unknown button: ${buttonId}`);
-        return;
-    }    
-
-    // Use the existing showSectionFromDropdown function for consistency
-    showSectionFromDropdown(sectionNames[newSectionIndex]);
-}    
 
 // ===== HISTORY TIMELINE FUNCTIONS =====
 
@@ -454,6 +666,9 @@ function initializeHistoryTimeline() {
     
     console.log("History timeline initialized with 1890s as default");
 }    
+
+// History timeline functionality - removed duplicate event listeners
+// Event listeners are already set up in the DOMContentLoaded handler above
 
 // Function to change the active year in the timeline
 function changeActiveYear(yearId) {
@@ -499,8 +714,15 @@ function initializeYearsDragScroll() {
     let startX;
     let scrollLeft;
     
+    // Ensure the element has scrollable content
+    const hasOverflow = yearsUl.scrollWidth > yearsUl.clientWidth;
+    console.log(`Years UL - ScrollWidth: ${yearsUl.scrollWidth}, ClientWidth: ${yearsUl.clientWidth}, HasOverflow: ${hasOverflow}`);
+    
     // Mouse events
     yearsUl.addEventListener('mousedown', (e) => {
+        // Only enable drag if there's overflow
+        if (!hasOverflow) return;
+        
         isDragging = true;
         startX = e.pageX - yearsUl.offsetLeft;
         scrollLeft = yearsUl.scrollLeft;
@@ -522,7 +744,7 @@ function initializeYearsDragScroll() {
         if (!isDragging) return;
         e.preventDefault();
         const x = e.pageX - yearsUl.offsetLeft;
-        const walk = (x - startX) * 2; // Increase scroll speed
+        const walk = (x - startX) * 1.5; // Slightly reduced scroll speed
         yearsUl.scrollLeft = scrollLeft - walk;
     });    
     
@@ -541,7 +763,7 @@ function initializeYearsDragScroll() {
         if (!isDragging) return;
         e.preventDefault();
         const x = e.touches[0].pageX - yearsUl.offsetLeft;
-        const walk = (x - startX) * 2;
+        const walk = (x - startX) * 1.5;
         yearsUl.scrollLeft = scrollLeft - walk;
     });    
     

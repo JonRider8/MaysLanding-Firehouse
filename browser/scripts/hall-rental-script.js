@@ -1,5 +1,3 @@
-
-
 let currentSlideIndex = {};
 
 // Initialize carousels and form on page load
@@ -15,6 +13,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Initialize form handling
     initializeForm();
+    
+    // Initialize mobile menu functionality
+    initializeMobileMenu();
 });
 
 function initializeCarousel(carouselId) {
@@ -153,4 +154,56 @@ function showStatusMessage(message, type) {
             }
         }, 10000);
     }
+}
+
+// Mobile menu functionality for hall rental page
+function initializeMobileMenu() {
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+    
+    // Toggle mobile menu
+    if (mobileMenuBtn && mobileMenuOverlay) {
+        mobileMenuBtn.addEventListener('click', function() {
+            mobileMenuBtn.classList.toggle('active');
+            mobileMenuOverlay.classList.toggle('active');
+            
+            // Prevent body scrolling when menu is open
+            if (mobileMenuOverlay.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        });
+        
+        // Close menu when clicking on overlay
+        mobileMenuOverlay.addEventListener('click', function(e) {
+            if (e.target === mobileMenuOverlay) {
+                mobileMenuBtn.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+        
+        // Close menu when clicking on menu links
+        const menuLinks = mobileMenuOverlay.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenuBtn.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+    }
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 768) {
+            // Reset mobile menu state on larger screens
+            if (mobileMenuBtn && mobileMenuOverlay) {
+                mobileMenuBtn.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+    });
 }

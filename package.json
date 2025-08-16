@@ -5,11 +5,16 @@
   "license": "ISC",
   "author": "Jon Rider",
   "type": "commonjs",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "run"
+    "test": "run",
+    "dev": "nodemon scripts/server.js",
+    "start": "node scripts/server.js"
   },
   "dependencies": {
     "nodemailer": "^7.0.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
   }
 }

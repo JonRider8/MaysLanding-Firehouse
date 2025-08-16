@@ -12,6 +12,8 @@ html, body {
     width: 100%;
     font-family: "Bebas Neue", Tahoma, Geneva, Verdana, sans-serif;
     margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .bebas-neue-regular {
@@ -46,6 +48,23 @@ ul, ol {
     width: 100%;
     box-sizing: border-box;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Hide mobile menu elements on larger screens */
+.mobile-menu-btn,
+.mobile-menu-overlay {
+    display: none;
+}
+
+/* Logo positioning */
+#logo {
+    flex: none;
+    order: -1;
+}
+
+#logo a {
+    display: flex;
+    align-items: center;
 }
 
 .navbar ul {
@@ -623,12 +642,16 @@ header {
 
 /* ===== ABOUT PAGE CONTENT CONTAINER AND SECTIONS ===== */
 .about-page .content-container {
-    padding: 2rem;
+    padding: 2rem 2rem 0 2rem;
     padding-top: 100px;
-    margin: 0 auto;
+    margin-right: 0%;
     min-height: calc(100vh - 80px);
     background-color: #A63D40;
     background-image: url('../images/floor-tile-red.webp');
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 .about-page h1{
@@ -670,7 +693,7 @@ header {
     overflow: hidden;
     margin-right: 2rem;
     margin-bottom: 1rem;
-    margin-left: -2rem;
+    margin-left: 0;
     mask: 
     linear-gradient(to right, black 70%, transparent 100%),
     linear-gradient(to bottom, black 70%, transparent 100%);
@@ -742,6 +765,10 @@ header {
     align-items: center;
     justify-content: center;
     gap: 2rem;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 .about-page .content-container {
@@ -793,13 +820,16 @@ header {
 
 .description {
     background: linear-gradient(to bottom, rgba(48, 54, 51, 0.3), rgba(48, 54, 51, 0.6));
-    padding: 1.5rem;
+    padding: 1rem;
     margin: 1rem -2rem 0 -2rem;
     flex: 1;
     min-width: auto;
+    width: calc(100% + 4rem);
+    max-width: calc(100% + 4rem);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     clear: none;
-    overflow: visible;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
 .current-info {
@@ -899,10 +929,11 @@ header {
 
 /* === APPARATUS SECTION === */
 .apparatus {
-    display: block;
+    display: none;
     margin: auto;
-    min-width: 100%;
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .apparatus h2 {
@@ -912,14 +943,14 @@ header {
 
 .apparatus-container {
     display: flex;
-    min-width: 100%;
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    margin-right: calc(-50vw + 50%);
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
     flex-direction: row;
     gap: 1rem;
     overflow-x: auto;
-    padding: 2rem 0;
+    padding: 2rem 1rem;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
@@ -927,14 +958,14 @@ header {
 
 .apparatus-container-2 {
     display: flex;
-    min-width: 100%;
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    margin-right: calc(-50vw + 50%);
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
     flex-direction: row;
     gap: 1rem;
     overflow-x: auto;
-    padding: 2rem 0;
+    padding: 2rem 1rem;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
@@ -1021,6 +1052,11 @@ header {
     display: none;
 }
 
+/* Hide all individual apparatus info divs by default */
+.apparatus-info > div {
+    display: none;
+}
+
 .apparatus-info p {
     color: #ffffff;
     font: Tahoma, Geneva, Verdana, sans-serif;
@@ -1064,10 +1100,6 @@ header {
     background-color: rgba(0, 0, 0, 0.1);
     border-radius: 8px;
     padding: 0.5rem 1rem;
-}
-
-#ladder-18-15-info, #engine-18-12-info, #squad-18-16-info, #tanker-18-19-info, #cascade-18-17-info, #car-18-10-info, #car-18-11-info {
-    display: none;
 }
 
 /* ===== LIGHTBOX STYLES ===== */
@@ -1120,9 +1152,34 @@ header {
 .lightbox-thumbnails {
     display: flex;
     gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: 800%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100vw;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1rem 2rem;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Custom scrollbar styling for lightbox thumbnails */
+.lightbox-thumbnails::-webkit-scrollbar {
+    height: 8px;
+}
+
+.lightbox-thumbnails::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.lightbox-thumbnails::-webkit-scrollbar-thumb {
+    background: rgba(244, 159, 10, 0.6);
+    border-radius: 4px;
+    transition: background 0.3s ease;
+}
+
+.lightbox-thumbnails::-webkit-scrollbar-thumb:hover {
+    background: rgba(244, 159, 10, 0.9);
 }
 
 .lightbox-thumbnail {
@@ -1136,6 +1193,7 @@ header {
     object-fit: cover;
     object-position: center;
     display: block;
+    flex-shrink: 0;
 }
 
 /* Smaller thumbnails for carousel lightbox */
@@ -1144,6 +1202,7 @@ header {
     height: 60px;
     object-fit: cover;
     object-position: center;
+    flex-shrink: 0;
 }
 
 .lightbox-thumbnail:hover,
@@ -1169,55 +1228,101 @@ header {
     color: #F49F0A;
 }
 
+/* Mobile lightbox improvements */
+@media (max-width: 768px) {
+    .lightbox-thumbnails {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+
+    .lightbox-thumbnail {
+        width: 120px;
+        height: 80px;
+    }
+
+    .lightbox-modal .lightbox-thumbnails .lightbox-thumbnail {
+        width: 70px;
+        height: 50px;
+    }
+
+    .lightbox-main-image {
+        max-width: 90%;
+        max-height: 50%;
+        margin-bottom: 1rem;
+    }
+
+    /* Hide scrollbar on mobile for cleaner look */
+    .lightbox-thumbnails::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .lightbox-thumbnails {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+}
+
 /* ===== HISTORY TIMELINE STYLES ===== */
 .history {
     display: none;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
 }
 
 .years {
     border-radius: 12px;
-    padding: 1rem 0;
+    padding: 0.5rem 1rem;
     margin: 2rem 0;
     overflow: hidden;
     position: relative;
-    min-width: 97vw;
-    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .years ul {
     display: flex;
     flex-direction: row;
-    gap: 2rem;
+    gap: 1rem;
     list-style: none;
-    padding: 0 2rem;
+    padding: 0;
     margin: 0;
     overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: thin; 
-    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+    scrollbar-color: rgba(244, 159, 10, 0.6) rgba(255, 255, 255, 0.1);
     cursor: grab;
     user-select: none;
     white-space: nowrap;
-    width: 95vw;
-    
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
 }
 
 .years ul::-webkit-scrollbar {
-    height: 8px;
-    width: 8px;
-    
+    height: 12px;
+    width: 12px;
 }
 
 .years ul::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .years ul::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
+    background: rgba(244, 159, 10, 0.7);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .years ul::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(244, 159, 10, 0.9);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .years ul:active {
@@ -1232,15 +1337,23 @@ header {
     cursor: pointer;
     text-align: center;
     font-family: "Bebas Neue", sans-serif;
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: bold;
     transition: all 0.4s ease;
     border: 2px solid rgba(255, 255, 255, 0.2);
     flex-shrink: 0;
-    min-width: 50px;
+    flex-grow: 0;
+    min-width: 80px;
+    max-width: 140px;
+    width: auto;
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     margin-bottom: 1rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 0;
+    margin-left: 0;
 }
 
 .years li:hover {
@@ -1267,7 +1380,9 @@ header {
     padding: 2rem;
     margin: 1rem 0;
     border-left: 4px solid #F49F0A;
-    min-width: 90vw;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .year-details.active {
@@ -1383,13 +1498,22 @@ header {
 }
 
 .hall-rental-page .content-container {
-    width: 103%;
-    margin-top: 4rem;
-    background: linear-gradient(to bottom, rgba(48, 54, 51, 0.1), rgba(48, 54, 51, 0.3));
+    background: linear-gradient(to bottom, rgba(48, 54, 51, 0.3), rgba(48, 54, 51, 0.6));
+    padding: 1rem;
+    margin: 5rem -2rem 0 -2rem;
+    flex: 1;
+    min-width: auto;
+    width: calc(100% + 4rem);
+    max-width: calc(100% + 4rem);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    clear: none;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
-.hall-rental-page .content-container h1 {
-    font-size: 2.5rem;
+.hall-rental-page .content-container h1 {    
+    font-size: 4.5rem;
+    margin-top: auto;
     margin-bottom: 1rem;
     text-align: center;
     font-family: "Bebas Neue", sans-serif;
@@ -1401,9 +1525,15 @@ header {
 
 .hall-rental-layout {
     display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin-top: 2rem;
+}
+
+.hall-rental-top {
+    display: flex;
     gap: 3rem;
     align-items: flex-start;
-    margin-top: 2rem;
 }
 
 .hall-rental-info {
@@ -1415,13 +1545,6 @@ header {
     min-width: 0;
 }
 
-.hall-carousels {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    min-width: 0;
-}
 
 .hall-rental-page .content-container h2 {
     font-size: 2rem;
@@ -1472,9 +1595,18 @@ header {
 }
 
 /* Hall carousel styles */
+.hall-carousels {
+    flex: 1;
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
 .hall-use-carousel,
 .hall-empty-carousel {
     width: 100%;
+    margin-top: 2rem;
 }
 
 .hall-use-carousel h2,
@@ -1492,7 +1624,7 @@ header {
 .hall-use-carousel .carousel-container,
 .hall-empty-carousel .carousel-container {
     max-width: 100%;
-    height: 300px;
+    height: 425px;
     background: transparent;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -1503,7 +1635,7 @@ header {
 .hall-empty-carousel .carousel-slide {
     padding: 0;
     position: relative;
-    height: 300px;
+    height: 425px;
     width: 100%;
 }
 
@@ -1563,7 +1695,7 @@ header {
 
 /* Responsive design for hall rental layout */
 @media (max-width: 1024px) {
-    .hall-rental-layout {
+    .hall-rental-top {
         flex-direction: column;
         gap: 2rem;
     }
@@ -1592,6 +1724,7 @@ header {
     background: rgba(255, 255, 255, 0.9);
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    width: 100%;
 }
 
 .rental-form h2 {
@@ -1644,23 +1777,31 @@ header {
 }
 
 /* Radio button styling */
+.rental-form .radio-group {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.rental-form .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .rental-form input[type="radio"] {
-    margin-right: 0.5rem;
-    margin-left: 1rem;
+    margin: 0;
     transform: scale(1.2);
     accent-color: #F49F0A;
+    cursor: pointer;
 }
 
-.rental-form input[type="radio"]:first-of-type {
-    margin-left: 0.5rem;
-}
-
-.rental-form label[for$="Yes"],
-.rental-form label[for$="No"] {
-    display: inline;
+.rental-form .radio-option label {
+    margin: 0;
     font-weight: normal;
-    margin-right: 1rem;
     color: #555;
+    cursor: pointer;
+    display: inline;
 }
 
 .rental-form input[type="submit"] {
@@ -1716,22 +1857,6 @@ header {
     border: 1px solid #FFCDD2;
 }
 
-/* Form responsive adjustments */
-@media (max-width: 768px) {
-    .rental-form {
-        margin-top: 1rem;
-        padding: 1.5rem;
-    }
-    
-    .rental-form h2 {
-        font-size: 1.5rem;
-    }
-    
-    .rental-form input[type="radio"]:first-of-type {
-        margin-left: 0;
-    }
-}
-
 /* ===== FOOTER STYLES ===== */
 footer {
     text-align: center;
@@ -1740,6 +1865,10 @@ footer {
     color: white;
     min-width: 100%;
 }
+
+
+
+
 
 /* ===== RESPONSIVE STYLES ===== */
 /* Responsive adjustments for smaller screens */
@@ -1764,6 +1893,50 @@ footer {
         padding: 8px 12px;
         font-size: 0.75rem;
     }
+    
+    /* Chief and Coverage sections - stack content vertically */
+    .chief-section {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .chief-image {
+        margin-left: 0; /* Remove the calculated left margin */
+        align-self: center;
+    }
+    
+    .chief-content {
+        order: 2; /* Move content below image */
+    }
+    
+    .chief-content h3,
+    .chief-content p {
+        text-align: center !important;
+    }
+    
+    .coverage-section {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+    }
+    
+    .coverage-map {
+        margin-left: 0; /* Remove the calculated left margin */
+        align-self: center;
+    }
+    
+    .coverage-content {
+        order: 2; /* Move content below image */
+    }
+    
+    .coverage-content p {
+        margin-right: 0; /* Remove the right margin */
+        text-align: center;
+    }
+    
     .sections-container {
         flex-direction: column;
         gap: 1rem;
@@ -1791,33 +1964,181 @@ footer {
         margin-right: -1rem;
         margin-left: -1rem;
     }
+
+    /* History timeline tablet adjustments */
+    .years li {
+        font-size: 1.75rem;
+        min-width: 55px;
+        max-width: 110px;
+    }
+
+    .years ul {
+        gap: 1.5rem;
+    }
 }
 
+
+
+/* === MOBILE STYLES === */
 @media (max-width: 768px) {
     .navbar {
-        padding: 0.3rem 0.8rem;
+        padding: 0.5rem 1rem;
         height: 70px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        box-sizing: border-box;
+        z-index: 1000;
     }
+    
     .navbar ul {
-        gap: 0.6rem;
-        font-size: 0.7rem;
+        display: none;
     }
-    .navbar ul li a {
-        padding: 0.4em 0.7em;
-    }
-    .navbar ul li a.current-page {
-        padding: 0.5em 1em;
-    }
+    
     .navbar img {
         height: 35px;
     }
-    .dropdown-content {
-        min-width: 140px;
+    
+    #logo {
+        flex: none;
     }
-    .dropdown-content a {
-        padding: 6px 10px;
-        font-size: 0.7rem;
+    
+    /* Mobile menu button - hamburger */
+    .mobile-menu-btn {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        width: 30px;
+        height: 25px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        z-index: 1002;
+        flex: none;
     }
+    
+    .mobile-menu-btn .bar {
+        width: 100%;
+        height: 3px;
+        background-color: #fff;
+        border-radius: 2px;
+        transition: all 0.3s ease;
+    }
+    
+    /* Transform hamburger to X when active */
+    .mobile-menu-btn.active .bar:nth-child(1) {
+        transform: rotate(45deg) translate(6px, 6px);
+    }
+    
+    .mobile-menu-btn.active .bar:nth-child(2) {
+        opacity: 0;
+    }
+    
+    .mobile-menu-btn.active .bar:nth-child(3) {
+        transform: rotate(-45deg) translate(6px, -6px);
+    }
+    
+    /* Mobile menu overlay */
+    .mobile-menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 1001;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .mobile-menu-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    /* Mobile menu items */
+    .mobile-menu-overlay ul {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        text-align: center;
+    }
+    
+    .mobile-menu-overlay ul li {
+        margin: 0;
+    }
+    
+    .mobile-menu-overlay ul li a {
+        color: #fff;
+        text-decoration: none;
+        font-size: 1rem;
+        font-family: Arial, Helvetica, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 1rem 2rem;
+        display: block;
+        transition: all 0.3s ease;
+        border-radius: 8px;
+        margin-top: -1rem;
+    }
+    
+    .mobile-menu-overlay ul li a:hover,
+    .mobile-menu-overlay ul li a.current-page {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #F49F0A;
+        transform: scale(1.05);
+    }
+    
+    /* Mobile dropdown menu */
+    .mobile-menu-overlay .dropdown-content {
+        display: block;
+        position: static;
+        background-color: transparent;
+        box-shadow: none;
+        min-width: auto;
+        border-radius: 0;
+        margin-top: -0.5rem;
+        margin-left: 10rem;
+    }
+    
+    .mobile-menu-overlay .dropdown-content a {
+        font-size: .75rem;
+        margin-top: -0.1rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .mobile-menu-overlay .dropdown-content a:hover {
+        color: #F49F0A;
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+    
+    .wrapper{
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        box-sizing: border-box;
+    }
+    
+    .title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: -9rem;
+        padding: 1rem 0;
+    }
+    
     .left-section {
         order: 2;
         top: 70px;
@@ -1831,6 +2152,7 @@ footer {
         height: calc(100vh - 70px);
         gap: 1.5rem;
         padding: 1rem;
+        padding-bottom: 2rem;
     }
     .mid-sections {
         order: 1;
@@ -1839,8 +2161,187 @@ footer {
         margin-right: -1rem;
         margin-left: -1rem;
     }
+
+    .content-container {
+        padding-top: 1rem;
+    }
+    
+    .content-container h1 {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 0;
+        padding: 1rem 0;
+    }
+
+    .mid-sections .carousel-indicators {
+        position: absolute;
+        bottom: 15px;
+        left: 0;
+        right: 0;
+        background: transparent;
+        padding: 0.5rem 0;
+        z-index: 20;
+    }
+
+    .mid-sections .indicator {
+        background: rgba(255, 255, 255, 0.6);
+        border: 0px solid rgba(0, 0, 0, 0.3);
+        width: 0px;
+        height: 0px;
+    }
+
+    .mid-sections .indicator.active,
+    .mid-sections .indicator:hover {
+        background: rgba(255, 255, 255, 0.9);
+        border-color: rgba(0, 0, 0, 0.6);
+    }
+    
+    /* Mobile content adjustments for about page */
+    .about-page .content-container {
+        padding-top: 90px;
+
+    }
+
+    .page-select button {
+        font-size: .75rem;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 4px;
+        color: #fff;
+        transition: background-color 0.3s ease;
+    }
+
+    .apparatus, .apparatus-container, .apparatus-container-2 {
+        padding: 0 1rem;
+    }
+
+    .apparatus-container {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        flex-direction: row;
+        gap: .5rem;
+        overflow-x: auto;
+        padding: .5rem 0;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .apparatus-container-2 {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        flex-direction: row;
+        gap: .5rem;
+        overflow-x: auto;
+        padding: .5rem 0;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .apparatus-info p{
+        padding: 5%;
+        margin: 0 auto;
+        text-align: center;
+        max-width: 100%;
+    }
+
+    /* History timeline mobile adjustments */
+    .years {
+        padding: 0.5rem;
+        margin: 1rem 0;
+    }
+
+    .years ul {
+        gap: 0.5rem;
+        padding: 0 0.5rem;
+    }
+
+    .years li {
+        font-size: 1.2rem;
+        padding: 0.5rem 0.75rem;
+        min-width: 50px;
+        max-width: 100px;
+    }
+
+    .year-details {
+        padding: 1rem;
+        margin: 0.5rem 0;
+    }
+
+    .year-details h4 {
+        font-size: 1.25rem;
+    }
+
+    .year-details p {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .year-details img {
+        max-width: 200px;
+    }
+
+
+
+    /* Hall rental */
+    .hall-rental-page .content-container h1 {
+        font-size: 3.5rem;
+        margin: 0;
+        padding: 1rem 0;
+    }
+
+    .hall-rental-top {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .hall-carousels {
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .hall-use-carousel .carousel-slide,
+    .hall-empty-carousel .carousel-slide {
+    height: 200px;
+    }
+
+    .hall-use-carousel .carousel-container,
+    .hall-empty-carousel .carousel-container {
+    height: 200px;
+    }
+
+    .hall-use-carousel {
+        margin-top: 1rem;
+    }
+
+    .hall-empty-carousel {
+        margin-top: 1rem;
+    }
+
+    .rental-form {
+        margin-top: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .rental-form h2 {
+        font-size: 1.5rem;
+    }
+    
+    .rental-form .radio-group {
+        flex-direction: column;
+        gap: 1rem;
+    }
 }
 
+/*
 @media (max-width: 480px) {
     .navbar {
         padding: 0.2rem 0.5rem;
@@ -1888,3 +2389,4 @@ footer {
         margin-left: -0.8rem;
     }
 }
+    */

@@ -10,9 +10,9 @@
 <body>
     <div class="hall-rental-page">
         <nav class="navbar" >
+            <div id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></div>
             <ul>
-                <li id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></li>
-                <li><a href="/" class="current-page">HOME</a></li>
+                <li><a href="/">HOME</a></li>
                 <li class="dropdown">
                     <a href="/about">ABOUT</a>
                     <div class="dropdown-content">
@@ -25,14 +25,43 @@
                 <li><a href="/apparel">APPAREL</a></li>
                 <li><a href="/education">EDUCATION</a></li>
                 <li><a href="/donation">DONATION</a></li>
-                <li><a href="/hall-rental">HALL RENTAL</a></li>
+                <li><a class="current-page" href="/hall-rental">HALL RENTAL</a></li>
                 <li><a href="/join">JOIN</a></li>
             </ul>
+            
+            <!-- Mobile menu button -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
         </nav>
+        
+        <!-- Mobile menu overlay -->
+        <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+            <ul>
+                <li><a href="/">HOME</a></li>
+                <li class="dropdown">
+                    <a href="/about">ABOUT</a>
+                    <div class="dropdown-content">
+                        <a href="/about?section=company-info">Company Info</a>
+                        <a href="/about?section=apparatus">Apparatus</a>
+                        <a href="/about?section=history">Our History</a>
+                    </div>
+                </li>
+                <li><a href="/events">EVENTS</a></li>
+                <li><a href="/apparel">APPAREL</a></li>
+                <li><a href="/education">EDUCATION</a></li>
+                <li><a href="/donation">DONATION</a></li>
+                <li><a class="current-page" href="/hall-rental">HALL RENTAL</a></li>
+                <li><a href="/join">JOIN</a></li>
+            </ul>
+        </div>
             <div class="content-container">
                 <h1>Reliance Hall – Mays Landing Fire Company</h1> 
                 <div class="hall-rental-layout">
-                    <div class="hall-rental-info">
+                    <div class="hall-rental-top">
+                        <div class="hall-rental-info">
                         <h2>Hall Features</h2>
                         <ul>
                             <li><strong>Capacity:</strong> 126 guests (with tables & chairs)</li>
@@ -58,7 +87,7 @@
                         </ul>
 
                         <h2>Booking Information</h2>
-                        <p>Reliance Hall is now open for reservations.</p>
+                        <p>Fill out the form below or:</p>
                         <p>&#128386; Email: Hall@MaysLandingFire.org</p>
                         <p>&#128383; Call: 640-201-8733</p>
                     </div>
@@ -115,42 +144,55 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="rental-form">
-                            <h2>Rental Form</h2>
-                            <form action="#" method="post">
-                                <label for="name">Name:</label>
-                                <input type="text" id="name" name="name" required>
+                    </div>
+                    </div>
+                    <div class="rental-form">
+                        <h2>Rental Form</h2>
+                        <form action="#" method="post">
+                            <label for="name">Name:</label>
+                            <input type="text" id="name" name="name" required>
 
-                                <label for="phone">Phone Number:</label>
-                                <input type="text" id="phone" name="phone" required>
+                            <label for="phone">Phone Number:</label>
+                            <input type="text" id="phone" name="phone" required>
 
-                                <label for="email">Email:</label>
-                                <input type="email" id="email" name="email" required>
+                            <label for="email">Email:</label>
+                            <input type="email" id="email" name="email" required>
 
-                                <label for="date">Date:</label>
-                                <input type="date" id="date" name="date" required>
+                            <label for="date">Date:</label>
+                            <input type="date" id="date" name="date" required>
 
-                                <label for="time">Amount of Rental Time:</label>
-                                <input type="text" id="time" name="time" required>
+                            <label for="time">Amount of Rental Time:</label>
+                            <input type="text" id="time" name="time" required>
 
-                                <label for="TableChairs">Will you Need Tables And Chairs?</label>
-                                <input type="radio" id="TableChairsYes" name="TableChairs" value="yes" required>
-                                <label for="TableChairsYes">Yes</label>
-                                <input type="radio" id="TableChairsNo" name="TableChairs" value="no" required>
-                                <label for="TableChairsNo">No</label>
+                            <label for="TableChairs">Will you Need Tables And Chairs?</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" id="TableChairsYes" name="TableChairs" value="yes" required>
+                                    <label for="TableChairsYes">Yes</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="TableChairsNo" name="TableChairs" value="no" required>
+                                    <label for="TableChairsNo">No</label>
+                                </div>
+                            </div>
 
-                                <label for="Kitchen">Will you be using the kitchen?</label>
-                                <input type="radio" id="KitchenYes" name="Kitchen" value="yes" required>
-                                <label for="KitchenYes">Yes</label>
-                                <input type="radio" id="KitchenNo" name="Kitchen" value="no" required>
-                                <label for="KitchenNo">No</label>
+                            <label for="Kitchen">Will you be using the kitchen?</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" id="KitchenYes" name="Kitchen" value="yes" required>
+                                    <label for="KitchenYes">Yes</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="KitchenNo" name="Kitchen" value="no" required>
+                                    <label for="KitchenNo">No</label>
+                                </div>
+                            </div>
 
-                                <label for="comments">Comments:</label>
-                                <textarea id="comments" name="comments" rows="4" required></textarea>
+                            <label for="comments">Comments:</label>
+                            <textarea id="comments" name="comments" rows="4" required></textarea>
 
-                                <input type="submit" value="Submit">
-                            </form>
-                        </div>
+                            <input type="submit" value="Submit">
+                        </form>
                     </div>
                 </div>
             </div>
