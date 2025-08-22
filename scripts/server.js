@@ -3,7 +3,7 @@ const app = express();
 const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
-const { formatEmailContent, formatConfirmationEmail } = require('./email-formatting');
+const { formatEmailContent, formatConfirmationEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
 
 const PORT = process.env.PORT || 3001;
@@ -61,22 +61,69 @@ app.post('/submit-rental-form', express.json(), async (req, res) => {
         const formData = req.body;
         
         // Validate required fields
-        if (!formData.name || !formData.email) {
+        if (!formData.firstName || !formData.lastName || !formData.email) {
             return res.status(400).json({ 
                 success: false, 
-                message: 'Name and email are required' 
+                message: 'First name, last name, and email are required' 
             });
         }
         
+        // Generate confirmation code
+        const confirmationCode = generateConfirmationCode();
+        
+        // Use the separate first and last name fields
+        const firstName = formData.firstName.trim();
+        const lastName = formData.lastName.trim();
+        
+        // Format times for database (ensure proper format)
+        const beginTime = formData.startTime ? `${formData.startTime}:00` : null;
+        const endTime = formData.endTime ? `${formData.endTime}:00` : null;
+
+        // Insert into database
+        try {
+            const insertQuery = `
+                INSERT INTO reservations (
+                    confirmation_code, 
+                    confirmation_status, 
+                    first_name, 
+                    last_name, 
+                    email, 
+                    phone_number, 
+                    reservation_date, 
+                    begin_time, 
+                    end_time
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            `;
+            
+            const values = [
+                confirmationCode,
+                'false', // confirmation_status starts as false
+                firstName,
+                lastName,
+                formData.email,
+                formData.phone,
+                formData.date,
+                beginTime,
+                endTime
+            ];
+            
+            await client.query(insertQuery, values);
+            console.log(`Database record created for reservation: ${confirmationCode}`);
+            
+        } catch (dbError) {
+            console.error('Database error:', dbError);
+            // Continue with email sending even if database fails
+        }
+        
         // Format the email content
-        const emailContent = formatEmailContent(formData);
+        const emailContent = formatEmailContent(formData, confirmationCode);
         
         // Send email to hall rental coordinator
         await transporter.sendMail({
             from: "jonpriderbiz@gmail.com",
             to: "jonpriderbiz@gmail.com", // Main recipient
             cc: "mousii666@gmail.com", // Copy to your email
-            subject: `Hall Rental Request - ${formData.name}`,
+            subject: `Hall Rental Request - ${firstName} ${lastName} (${confirmationCode})`,
             html: emailContent
         });
         
@@ -88,7 +135,7 @@ app.post('/submit-rental-form', express.json(), async (req, res) => {
             html: formatConfirmationEmail(formData)
         });
         
-        console.log(`Hall rental request submitted by ${formData.name}`);
+        console.log(`Hall rental request submitted by ${firstName} ${lastName}`);
         res.json({ success: true, message: 'Form submitted successfully' });
         
     } catch (error) {
@@ -130,6 +177,7 @@ app.get('/join', (req, res) => {
 });
 
 process.on('SIGTERM', () => {
+    client.end();
     process.exit(0);
 });
 

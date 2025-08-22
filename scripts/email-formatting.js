@@ -1,6 +1,15 @@
 // Email formatting functions for hall rental
 
-function formatEmailContent(formData) {
+function generateConfirmationCode() {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 16; i++) {
+        code += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return code;
+}
+
+function formatEmailContent(formData, confirmationCode) {
     return `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
             <div style="background-color: #A63D40; color: white; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;">
@@ -10,10 +19,14 @@ function formatEmailContent(formData) {
             
             <div style="padding: 20px; background-color: #f9f9f9;">
                 <h2 style="color: #A63D40; border-bottom: 2px solid #F49F0A; padding-bottom: 10px;">Contact Information</h2>
+                <div style="background-color: #FFF9E6; padding: 15px; border-radius: 5px; border: 2px solid #F49F0A; margin-bottom: 20px;">
+                    <h3 style="color: #A63D40; margin-top: 0; font-size: 18px;">Confirmation Code</h3>
+                    <p style="font-family: 'Courier New', monospace; font-size: 24px; font-weight: bold; color: #A63D40; margin: 10px 0; letter-spacing: 2px; text-align: center;">${confirmationCode}</p>
+                </div>
                 <table style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold; width: 30%;">Name:</td>
-                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${formData.name || 'Not provided'}</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${(formData.firstName || '') + ' ' + (formData.lastName || '') || 'Not provided'}</td>
                     </tr>
                     <tr>
                         <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">Phone:</td>
@@ -83,7 +96,7 @@ function formatConfirmationEmail(formData) {
             </div>
             
             <div style="padding: 20px; background-color: #f9f9f9;">
-                <p>Dear ${formData.name},</p>
+                <p>Dear ${formData.firstName || 'Valued Customer'},</p>
                 
                 <p>Thank you for your interest in renting Reliance Hall! We have received your rental request and will review it shortly.</p>
                 
@@ -170,6 +183,7 @@ function timeToMinutes(timeString) {
 }
 
 module.exports = {
+    generateConfirmationCode,
     formatEmailContent,
     formatConfirmationEmail,
     formatDate,

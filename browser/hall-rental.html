@@ -149,8 +149,16 @@
                     <div class="rental-form">
                         <h2>Rental Form</h2>
                         <form action="#" method="post">
-                            <label for="name">Name:</label>
-                            <input type="text" id="name" name="name" required>
+                            <div class="name-inputs-container">
+                                <div class="name-input-group">
+                                    <label for="firstName">First Name:</label>
+                                    <input type="text" id="firstName" name="firstName" required>
+                                </div>
+                                <div class="name-input-group">
+                                    <label for="lastName">Last Name:</label>
+                                    <input type="text" id="lastName" name="lastName" required>
+                                </div>
+                            </div>
 
                             <label for="phone">Phone Number:</label>
                             <input type="text" id="phone" name="phone" required>
@@ -161,8 +169,16 @@
                             <label for="date">Date:</label>
                             <input type="date" id="date" name="date" required>
 
-                            <label for="time">Amount of Rental Time:</label>
-                            <input type="text" id="time" name="time" required>
+                            <div class="time-inputs-container">
+                                <div class="time-input-group">
+                                    <label for="startTime">Start Time:</label>
+                                    <input type="time" id="startTime" name="startTime" min="06:00" max="18:00" required>
+                                </div>
+                                <div class="time-input-group">
+                                    <label for="endTime">End Time:</label>
+                                    <input type="time" id="endTime" name="endTime" min="10:00" max="22:00" required>
+                                </div>
+                            </div>
 
                             <label for="TableChairs">Will you Need Tables And Chairs?</label>
                             <div class="radio-group">
@@ -189,7 +205,7 @@
                             </div>
 
                             <label for="comments">Comments:</label>
-                            <textarea id="comments" name="comments" rows="4" required></textarea>
+                            <textarea id="comments" name="comments" rows="4"></textarea>
 
                             <input type="submit" value="Submit">
                         </form>

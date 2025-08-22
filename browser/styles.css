@@ -1753,22 +1753,84 @@ header {
 .rental-form input[type="text"],
 .rental-form input[type="email"],
 .rental-form input[type="date"],
+.rental-form input[type="time"],
 .rental-form textarea {
     padding: 0.75rem;
     border: 2px solid #ddd;
     border-radius: 6px;
     font-size: 1rem;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    font-family: inherit;
+    font-family: Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .rental-form input[type="text"]:focus,
 .rental-form input[type="email"]:focus,
 .rental-form input[type="date"]:focus,
+.rental-form input[type="time"]:focus,
 .rental-form textarea:focus {
     outline: none;
     border-color: #F49F0A;
     box-shadow: 0 0 0 3px rgba(244, 159, 10, 0.1);
+}
+
+/* Date input specific styling */
+.rental-form input[type="date"] {
+    color: #333;
+    background-color: #fff;
+}
+
+.rental-form input[type="date"]:invalid {
+    color: #999;
+    background-color: #f5f5f5;
+}
+
+/* Disable past dates in date picker */
+.rental-form input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}
+
+.rental-form label small {
+    display: block;
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0.25rem;
+    font-style: italic;
+}
+
+/* Time inputs container styling */
+.time-inputs-container {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+.time-input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.time-input-group input[type="time"] {
+    width: 100%;
+}
+
+/* Name inputs container styling */
+.name-inputs-container {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+.name-input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.name-input-group input[type="text"] {
+    width: 100%;
 }
 
 .rental-form textarea {
