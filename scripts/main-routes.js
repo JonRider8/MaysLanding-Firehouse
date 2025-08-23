@@ -69,4 +69,34 @@ router.get('/hall-rental', async (req, res) => {
     }
 });
 
+router.get('/admin/login', async (req, res) => {
+    try {
+        const loginHtmlPath = path.join(__dirname, '../browser/admin/login.html');
+
+        if (fs.existsSync(loginHtmlPath)) {
+            res.sendFile(loginHtmlPath);
+        } else {
+            res.status(404).send('admin login.html not found');
+        }
+    } catch (error) {
+        console.error('Error serving admin login.html:', error);
+        res.status(500).send('Server error');
+    }
+});
+
+router.get('/admin/dashboard', async (req, res) => {
+    try {
+        const dashboardHtmlPath = path.join(__dirname, '../browser/admin/dashboard.html');
+
+        if (fs.existsSync(dashboardHtmlPath)) {
+            res.sendFile(dashboardHtmlPath);
+        } else {
+            res.status(404).send('admin dashboard.html not found');
+        }
+    } catch (error) {
+        console.error('Error serving admin dashboard.html:', error);
+        res.status(500).send('Server error');
+    }
+});
+
 module.exports = router;

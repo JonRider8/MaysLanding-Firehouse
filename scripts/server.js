@@ -3,6 +3,7 @@ const app = express();
 const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
 
@@ -50,7 +51,9 @@ const transporter = nodemailer.createTransport({
 });
 
 const apiRouter = require('./api');
+const mainRouter = require('./main-routes');
 app.use('/api', apiRouter);
+app.use('/api', mainRouter);
 
 // Route to handle hall rental form submission
 app.post('/submit-rental-form', express.json(), async (req, res) => {
@@ -262,6 +265,74 @@ app.post('/submit-cancellation-form', express.json(), async (req, res) => {
     }
 });
 
+// Route to handle admin login authentication
+app.post('/admin-login', express.json(), async (req, res) => {
+    console.log('Admin login attempt received');
+    console.log('Request body:', req.body);
+    
+    try {
+        const { username, password } = req.body;
+        
+        // Validate required fields
+        if (!username || !password) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Username and password are required' 
+            });
+        }
+        
+        // Query the admin_users table for matching username
+        const query = `
+            SELECT username, password_hash
+            FROM admin_users 
+            WHERE LOWER(username) = LOWER($1) AND is_active = true
+        `;
+        
+        const result = await client.query(query, [username.trim()]);
+        
+        if (result.rows.length === 0) {
+            console.log(`Login failed: User '${username}' not found or inactive`);
+            return res.status(401).json({ 
+                success: false, 
+                message: 'Invalid username or password' 
+            });
+        }
+        
+        const user = result.rows[0];
+        
+        // Compare the provided password with the stored hash using bcrypt
+        const passwordMatch = await bcrypt.compare(password, user.password_hash);
+        
+        if (!passwordMatch) {
+            console.log(`Login failed: Invalid password for user '${username}'`);
+            return res.status(401).json({ 
+                success: false, 
+                message: 'Invalid username or password' 
+            });
+        }
+        
+        // Successful authentication
+        console.log(`Login successful for user '${username}' (${user.first_name} ${user.last_name})`);
+        
+        // Return success with user info (excluding password hash)
+        res.json({ 
+            success: true, 
+            message: 'Login successful',
+            user: {
+                id: user.id,
+                username: user.username,
+                firstName: user.first_name,
+                lastName: user.last_name,
+                email: user.email
+            }
+        });
+        
+    } catch (error) {
+        console.error('Error processing admin login:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
 app.get('/', (req, res) => {
     res.redirect('/api/');
 });
@@ -292,6 +363,14 @@ app.get('/hall-rental', (req, res) => {
 
 app.get('/join', (req, res) => {
     res.redirect('/api/join');
+});
+
+app.get('/admin/login', (req, res) => {
+    res.redirect('/api/admin/login');
+});
+
+app.get('/admin/dashboard', (req, res) => {
+    res.redirect('/api/admin/dashboard');
 });
 
 process.on('SIGTERM', () => {

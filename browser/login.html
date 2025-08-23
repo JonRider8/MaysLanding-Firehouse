@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Mays Landing Fire Company</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="login-page">
+        <nav class="navbar">
+            <div id="logo"><a href="/"><img src="../images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></div>
+            <ul>
+                <li><a href="/">HOME</a></li>
+                <li class="dropdown">
+                    <a href="/about">ABOUT</a>
+                    <div class="dropdown-content">
+                        <a href="/about?section=company-info">Company Info</a>
+                        <a href="/about?section=apparatus">Apparatus</a>
+                        <a href="/about?section=history">Our History</a>
+                    </div>
+                </li>
+                <li><a href="/events">EVENTS</a></li>
+                <li><a href="/apparel">APPAREL</a></li>
+                <li><a href="/education">EDUCATION</a></li>
+                <li><a href="/donation">DONATION</a></li>
+                <li><a href="/hall-rental">HALL RENTAL</a></li>
+                <li><a href="/join">JOIN</a></li>
+            </ul>
+            
+            <!-- Mobile menu button -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </nav>
+        
+        <!-- Mobile menu overlay -->
+        <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+            <ul>
+                <li><a href="/">HOME</a></li>
+                <li class="dropdown">
+                    <a href="/about">ABOUT</a>
+                    <div class="dropdown-content">
+                        <a href="/about?section=company-info">Company Info</a>
+                        <a href="/about?section=apparatus">Apparatus</a>
+                        <a href="/about?section=history">Our History</a>
+                    </div>
+                </li>
+                <li><a href="/events">EVENTS</a></li>
+                <li><a href="/apparel">APPAREL</a></li>
+                <li><a href="/education">EDUCATION</a></li>
+                <li><a href="/donation">DONATION</a></li>
+                <li><a href="/hall-rental">HALL RENTAL</a></li>
+                <li><a href="/join">JOIN</a></li>
+            </ul>
+        </div>
+
+        <div class="content-container">
+            <div class="login-container">
+                <div class="login-header">
+                    <h1>Admin Login</h1>
+                    <p>Authorized Personnel Only</p>
+                </div>
+                
+                <div class="login-form">
+                    <form action="#" method="post" id="admin-login-form">
+                        <div class="form-group">
+                            <label for="username">Username:</label>
+                            <input type="text" id="username" name="username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password:</label>
+                            <input type="password" id="password" name="password" required>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <input type="submit" value="Login" class="login-btn">
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="login-footer">
+                    <p><strong>Security Notice:</strong> This area is restricted to authorized Mays Landing Fire Company personnel only. All access attempts are logged.</p>
+                    <p>If you have forgotten your credentials, please contact the system administrator.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2023 Mays Landing Firehouse. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="/scripts/navbar-script.js" defer></script>
+    <script>
+        // Basic form handling for admin login
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('admin-login-form');
+            
+            if (form) {
+                form.addEventListener('submit', handleLoginSubmit);
+            }
+            
+            // Mobile menu functionality is now handled by navbar-script.js
+        });
+
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showLoginMessage('Please enter both username and password.', 'error');
+                return;
+            }
+            
+            try {
+                showLoginMessage('Authenticating...', 'loading');
+                
+                // TODO: Replace with actual authentication endpoint
+                const response = await fetch('/admin-login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        showLoginMessage('Login successful! Redirecting...', 'success');
+                        // TODO: Redirect to admin dashboard
+                        setTimeout(() => {
+                            window.location.href = '/admin-dashboard';
+                        }, 1500);
+                    } else {
+                        showLoginMessage('Invalid username or password.', 'error');
+                    }
+                } else {
+                    showLoginMessage('Authentication failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showLoginMessage('Connection error. Please try again later.', 'error');
+            }
+        }
+
+        function showLoginMessage(message, type) {
+            // Remove existing message
+            const existingMessage = document.querySelector('.login-message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+            
+            // Create new message
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `login-message ${type}`;
+            messageDiv.textContent = message;
+            
+            // Insert after form
+            const form = document.querySelector('.login-form');
+            form.appendChild(messageDiv);
+            
+            // Auto-remove after 5 seconds for non-loading messages
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.remove();
+                    }
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>

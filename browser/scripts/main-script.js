@@ -230,79 +230,13 @@ function closeCarouselLightbox() {
 
 // Initialize all functionality when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM Content Loaded - initializing all functionality');
+    console.log('DOM Content Loaded - initializing main page functionality');
     console.log('Current page path:', window.location.pathname);
     
     // Check if we're on the main page
     const currentPath = window.location.pathname;
     const isMainPage = currentPath === '/' || currentPath === '/api/' || currentPath.includes('main') || currentPath === '';
     console.log('Is main page:', isMainPage);
-    
-    // Initialize mobile menu
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
-    
-    console.log('Mobile menu button:', mobileMenuBtn);
-    console.log('Mobile menu overlay:', mobileMenuOverlay);
-    
-    // Toggle mobile menu
-    if (mobileMenuBtn && mobileMenuOverlay) {
-        console.log('Mobile menu elements found, adding event listener');
-        
-        mobileMenuBtn.addEventListener('click', function(e) {
-            console.log('Mobile menu button clicked');
-            e.preventDefault();
-            
-            mobileMenuBtn.classList.toggle('active');
-            mobileMenuOverlay.classList.toggle('active');
-            
-            // Prevent body scrolling when menu is open
-            if (mobileMenuOverlay.classList.contains('active')) {
-                document.body.style.overflow = 'hidden';
-                console.log('Mobile menu opened');
-            } else {
-                document.body.style.overflow = '';
-                console.log('Mobile menu closed');
-            }
-        });
-        
-        // Close menu when clicking on overlay
-        mobileMenuOverlay.addEventListener('click', function(e) {
-            if (e.target === mobileMenuOverlay) {
-                mobileMenuBtn.classList.remove('active');
-                mobileMenuOverlay.classList.remove('active');
-                document.body.style.overflow = '';
-                console.log('Mobile menu closed via overlay click');
-            }
-        });
-        
-        // Close menu when clicking on menu links
-        const menuLinks = mobileMenuOverlay.querySelectorAll('a');
-        menuLinks.forEach(link => {
-            link.addEventListener('click', function() {
-                mobileMenuBtn.classList.remove('active');
-                mobileMenuOverlay.classList.remove('active');
-                document.body.style.overflow = '';
-                console.log('Mobile menu closed via link click');
-            });
-        });
-    } else {
-        console.log('Mobile menu elements not found!');
-        if (!mobileMenuBtn) console.log('mobile-menu-btn not found');
-        if (!mobileMenuOverlay) console.log('mobile-menu-overlay not found');
-    }
-    
-    // Handle window resize
-    window.addEventListener('resize', function() {
-        if (window.innerWidth > 768) {
-            // Reset mobile menu state on larger screens
-            if (mobileMenuBtn && mobileMenuOverlay) {
-                mobileMenuBtn.classList.remove('active');
-                mobileMenuOverlay.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        }
-    });
     
     // Initialize carousels only on main page
     if (isMainPage) {
