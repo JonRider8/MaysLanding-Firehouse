@@ -3,7 +3,7 @@ const app = express();
 const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
-const { formatEmailContent, formatConfirmationEmail, generateConfirmationCode } = require('./email-formatting');
+const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
 
 const PORT = process.env.PORT || 3001;
@@ -140,6 +140,124 @@ app.post('/submit-rental-form', express.json(), async (req, res) => {
         
     } catch (error) {
         console.error('Error processing form submission:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// Route to handle reservation lookup for cancellation
+app.post('/lookup-reservations', express.json(), async (req, res) => {
+    console.log('Reservation lookup request received');
+    console.log('Request body:', req.body);
+    
+    try {
+        const { firstName, lastName, email } = req.body;
+        
+        // Validate required fields
+        if (!firstName || !lastName || !email) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'First name, last name, and email are required' 
+            });
+        }
+        
+        // Query database for matching reservations
+        const query = `
+            SELECT confirmation_code, reservation_date, begin_time, end_time
+            FROM reservations 
+            WHERE LOWER(first_name) = LOWER($1) 
+            AND LOWER(last_name) = LOWER($2) 
+            AND LOWER(email) = LOWER($3)
+            AND reservation_date >= CURRENT_DATE
+            ORDER BY reservation_date ASC
+        `;
+        
+        const values = [firstName.trim(), lastName.trim(), email.trim()];
+        const result = await client.query(query, values);
+        
+        console.log(`Found ${result.rows.length} reservations for ${firstName} ${lastName}`);
+        
+        res.json({ 
+            success: true, 
+            reservations: result.rows 
+        });
+        
+    } catch (error) {
+        console.error('Error looking up reservations:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// Route to handle cancellation form submission
+app.post('/submit-cancellation-form', express.json(), async (req, res) => {
+    console.log('Cancellation form submission received');
+    console.log('Request body:', req.body);
+    
+    try {
+        const { firstName, lastName, cancelEmail, selectedReservations, cancelReason } = req.body;
+        
+        // Validate required fields
+        if (!firstName || !lastName || !cancelEmail || !selectedReservations || selectedReservations.length === 0) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'All fields are required and at least one reservation must be selected' 
+            });
+        }
+        
+        // Get reservation details for the selected confirmation codes
+        const placeholders = selectedReservations.map((_, index) => `$${index + 1}`).join(',');
+        const query = `
+            SELECT confirmation_code, reservation_date, begin_time, end_time, first_name, last_name, email
+            FROM reservations 
+            WHERE confirmation_code IN (${placeholders})
+        `;
+        
+        const result = await client.query(query, selectedReservations);
+        const reservations = result.rows;
+        
+        if (reservations.length === 0) {
+            return res.status(404).json({ 
+                success: false, 
+                message: 'No reservations found with the provided confirmation codes' 
+            });
+        }
+        
+        // Format cancellation emails
+        const customerEmail = formatCancellationCustomerEmail(firstName, lastName, reservations, cancelReason);
+        const coordinatorEmail = formatCancellationCoordinatorEmail(firstName, lastName, cancelEmail, reservations, cancelReason);
+        
+        // Send email to customer
+        await transporter.sendMail({
+            from: "jonpriderbiz@gmail.com",
+            to: cancelEmail,
+            subject: "Mays Landing Fire Company - Reservation Cancellation Confirmation",
+            html: customerEmail
+        });
+        
+        // Send email to coordinator
+        await transporter.sendMail({
+            from: "jonpriderbiz@gmail.com",
+            to: "jonpriderbiz@gmail.com", // Main recipient
+            cc: "mousii666@gmail.com", // Copy to your email
+            subject: `Hall Rental Cancellation - ${firstName} ${lastName} (${reservations.length} reservation${reservations.length > 1 ? 's' : ''})`,
+            html: coordinatorEmail
+        });
+        
+        // Delete the cancelled reservations from the database
+        try {
+            const deleteQuery = `DELETE FROM reservations WHERE confirmation_code IN (${placeholders})`;
+            const deleteResult = await client.query(deleteQuery, selectedReservations);
+            console.log(`Deleted ${deleteResult.rowCount} reservation(s) from database`);
+        } catch (dbError) {
+            console.error('Error deleting reservations from database:', dbError);
+            // Note: Emails have already been sent, so we don't want to fail the request
+            // Log the error but continue with success response
+        }
+        
+        console.log(`Cancellation request submitted by ${firstName} ${lastName} for ${reservations.length} reservation(s)`);
+        res.json({ success: true, message: 'Cancellation request submitted successfully' });
+        
+    } catch (error) {
+        console.error('Error processing cancellation request:', error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
 });

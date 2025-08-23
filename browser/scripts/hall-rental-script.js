@@ -14,6 +14,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize form handling
     initializeForm();
     
+    // Initialize cancellation form functionality
+    initializeCancellationForm();
+    
     // Initialize mobile menu functionality
     initializeMobileMenu();
 });
@@ -375,4 +378,371 @@ function initializeMobileMenu() {
             }
         }
     });
+}
+
+// Cancellation form functionality
+function initializeCancellationForm() {
+    const cancellationButton = document.querySelector('.cancellation-button button');
+    const cancellationForm = document.querySelector('.cancellation-form');
+    
+    if (cancellationButton && cancellationForm) {
+        cancellationButton.addEventListener('click', function() {
+            // Toggle the form visibility
+            if (cancellationForm.style.display === 'none' || cancellationForm.style.display === '') {
+                cancellationForm.style.display = 'block';
+                cancellationButton.textContent = 'Hide Cancellation Form';
+                
+                // Smooth scroll to the form
+                cancellationForm.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            } else {
+                cancellationForm.style.display = 'none';
+                cancellationButton.textContent = 'Open Cancellation Form';
+            }
+        });
+    }
+    
+    // Add event listeners for reservation lookup
+    setupReservationLookup();
+    
+    // Add cancellation form submission handler
+    setupCancellationFormSubmission();
+}
+
+function setupReservationLookup() {
+    // Get the cancellation form input fields
+    const firstNameInput = document.querySelector('.cancellation-form input[name="firstName"]');
+    const lastNameInput = document.querySelector('.cancellation-form input[name="lastName"]');
+    const emailInput = document.querySelector('.cancellation-form input[name="cancelEmail"]');
+    
+    if (firstNameInput && lastNameInput && emailInput) {
+        // Add event listeners to trigger lookup when all three fields are filled
+        const checkAndLookup = debounce(async () => {
+            const firstName = firstNameInput.value.trim();
+            const lastName = lastNameInput.value.trim();
+            const email = emailInput.value.trim();
+            
+            if (firstName && lastName && email) {
+                await lookupReservations(firstName, lastName, email);
+            } else {
+                // Clear reservations display if fields are empty
+                clearReservationsDisplay();
+            }
+        }, 500); // 500ms delay to avoid too many requests
+        
+        firstNameInput.addEventListener('input', checkAndLookup);
+        lastNameInput.addEventListener('input', checkAndLookup);
+        emailInput.addEventListener('input', checkAndLookup);
+    }
+}
+
+async function lookupReservations(firstName, lastName, email) {
+    try {
+        // Show loading state
+        showReservationsLoading();
+        
+        const response = await fetch('/lookup-reservations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ firstName, lastName, email })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            if (data.reservations.length > 0) {
+                displayReservations(data.reservations);
+            } else {
+                showNoReservationsMessage();
+            }
+        } else {
+            showReservationError('Error looking up reservations. Please try again.');
+        }
+    } catch (error) {
+        console.error('Error looking up reservations:', error);
+        showReservationError('Error connecting to server. Please try again.');
+    }
+}
+
+function displayReservations(reservations) {
+    const reservationDiv = document.querySelector('.reservation-on-file');
+    
+    // Clear existing content
+    reservationDiv.innerHTML = `
+        <h3>Reservations On File:</h3>
+        <p><strong>Please select the reservation(s) you wish to cancel:</strong></p>
+    `;
+    
+    // Create checkbox container
+    const checkboxContainer = document.createElement('div');
+    checkboxContainer.className = 'reservation-checkboxes';
+    
+    reservations.forEach((reservation, index) => {
+        const reservationDate = new Date(reservation.reservation_date).toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        
+        const startTime = reservation.begin_time ? reservation.begin_time.substring(0, 5) : 'N/A';
+        const endTime = reservation.end_time ? reservation.end_time.substring(0, 5) : 'N/A';
+        
+        const checkboxDiv = document.createElement('div');
+        checkboxDiv.className = 'reservation-option';
+        
+        checkboxDiv.innerHTML = `
+            <input type="checkbox" 
+                   id="reservation_${index}" 
+                   name="selectedReservations" 
+                   value="${reservation.confirmation_code}">
+            <label for="reservation_${index}">
+                <strong>${reservationDate}</strong><br>
+                <small>Time: ${startTime} - ${endTime}</small>
+            </label>
+        `;
+        
+        checkboxContainer.appendChild(checkboxDiv);
+    });
+    
+    reservationDiv.appendChild(checkboxContainer);
+}
+
+function showNoReservationsMessage() {
+    const reservationDiv = document.querySelector('.reservation-on-file');
+    reservationDiv.innerHTML = `
+        <h3>Reservations On File:</h3>
+        <div class="no-reservations-warning">
+            <p><strong>⚠️ No reservations found</strong></p>
+            <p>There are no upcoming reservations matching the information you provided. Please verify your name and email address, or contact us directly at 640-201-8733.</p>
+        </div>
+    `;
+}
+
+function showReservationsLoading() {
+    const reservationDiv = document.querySelector('.reservation-on-file');
+    reservationDiv.innerHTML = `
+        <h3>Reservations On File:</h3>
+        <div class="reservations-loading">
+            <p>Looking up your reservations...</p>
+        </div>
+    `;
+}
+
+function showReservationError(message) {
+    const reservationDiv = document.querySelector('.reservation-on-file');
+    reservationDiv.innerHTML = `
+        <h3>Reservations On File:</h3>
+        <div class="reservation-error">
+            <p><strong>Error:</strong> ${message}</p>
+        </div>
+    `;
+}
+
+function clearReservationsDisplay() {
+    const reservationDiv = document.querySelector('.reservation-on-file');
+    reservationDiv.innerHTML = `
+        <h3>Reservations On File:</h3>
+        <p><strong>Please enter your information above to see your reservations.</strong></p>
+    `;
+}
+
+// Utility function to debounce API calls
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+function setupCancellationFormSubmission() {
+    const cancellationForm = document.querySelector('.cancellation-form form');
+    
+    if (cancellationForm) {
+        cancellationForm.addEventListener('submit', handleCancellationSubmit);
+    }
+}
+
+async function handleCancellationSubmit(event) {
+    event.preventDefault(); // Prevent default form submission
+    
+    // Validate cancellation form
+    if (!validateCancellationForm()) {
+        return; // Stop submission if validation fails
+    }
+    
+    const formData = new FormData(event.target);
+    const formObject = {};
+    
+    // Convert FormData to regular object
+    for (let [key, value] of formData.entries()) {
+        if (key === 'selectedReservations') {
+            // Handle multiple checkbox values
+            if (!formObject[key]) {
+                formObject[key] = [];
+            }
+            formObject[key].push(value);
+        } else {
+            formObject[key] = value;
+        }
+    }
+    
+    // Ensure selectedReservations is an array
+    if (!formObject.selectedReservations) {
+        formObject.selectedReservations = [];
+    } else if (typeof formObject.selectedReservations === 'string') {
+        formObject.selectedReservations = [formObject.selectedReservations];
+    }
+    
+    try {
+        // Show loading message
+        showCancellationStatusMessage('Submitting your cancellation request...', 'loading');
+        
+        // Send cancellation data to server endpoint
+        const response = await fetch('/submit-cancellation-form', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formObject)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+            showCancellationStatusMessage('Your cancellation request has been submitted successfully. You will receive a confirmation email shortly.', 'success');
+            event.target.reset(); // Clear the form
+            clearReservationsDisplay(); // Clear the reservations display
+        } else {
+            throw new Error(data.message || 'Failed to submit cancellation request');
+        }
+    } catch (error) {
+        console.error('Error submitting cancellation request:', error);
+        showCancellationStatusMessage('Sorry, there was an error submitting your cancellation request. Please call us directly at 640-201-8733.', 'error');
+    }
+}
+
+function validateCancellationForm() {
+    const firstName = document.querySelector('.cancellation-form input[name="firstName"]').value.trim();
+    const lastName = document.querySelector('.cancellation-form input[name="lastName"]').value.trim();
+    const email = document.querySelector('.cancellation-form input[name="cancelEmail"]').value.trim();
+    const reason = document.querySelector('.cancellation-form textarea[name="cancelReason"]').value.trim();
+    const selectedReservations = document.querySelectorAll('.cancellation-form input[name="selectedReservations"]:checked');
+    
+    // Clear any existing error styling
+    clearCancellationValidationErrors();
+    
+    let isValid = true;
+    let firstInvalidField = null;
+    
+    // Validate required fields
+    if (!firstName) {
+        isValid = false;
+        const field = document.querySelector('.cancellation-form input[name="firstName"]');
+        field.style.borderColor = '#e74c3c';
+        field.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.1)';
+        if (!firstInvalidField) firstInvalidField = field;
+    }
+    
+    if (!lastName) {
+        isValid = false;
+        const field = document.querySelector('.cancellation-form input[name="lastName"]');
+        field.style.borderColor = '#e74c3c';
+        field.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.1)';
+        if (!firstInvalidField) firstInvalidField = field;
+    }
+    
+    if (!email) {
+        isValid = false;
+        const field = document.querySelector('.cancellation-form input[name="cancelEmail"]');
+        field.style.borderColor = '#e74c3c';
+        field.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.1)';
+        if (!firstInvalidField) firstInvalidField = field;
+    }
+    
+    if (!reason) {
+        isValid = false;
+        const field = document.querySelector('.cancellation-form textarea[name="cancelReason"]');
+        field.style.borderColor = '#e74c3c';
+        field.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.1)';
+        if (!firstInvalidField) firstInvalidField = field;
+    }
+    
+    if (selectedReservations.length === 0) {
+        isValid = false;
+        showCancellationStatusMessage('Please select at least one reservation to cancel.', 'error');
+        
+        // Highlight the reservation section
+        const reservationDiv = document.querySelector('.reservation-on-file');
+        if (reservationDiv) {
+            reservationDiv.style.borderColor = '#e74c3c';
+            reservationDiv.style.borderWidth = '2px';
+        }
+        
+        if (!firstInvalidField) firstInvalidField = document.querySelector('.cancellation-form input[name="firstName"]');
+    }
+    
+    if (!isValid) {
+        if (selectedReservations.length > 0) {
+            showCancellationStatusMessage('Please fill out all required fields.', 'error');
+        }
+        
+        // Focus on the first invalid field
+        if (firstInvalidField) {
+            firstInvalidField.focus();
+        }
+    }
+    
+    return isValid;
+}
+
+function clearCancellationValidationErrors() {
+    // Clear input field errors
+    const inputs = document.querySelectorAll('.cancellation-form input[type="text"], .cancellation-form input[type="email"], .cancellation-form textarea');
+    inputs.forEach(input => {
+        input.style.borderColor = '';
+        input.style.boxShadow = '';
+    });
+    
+    // Clear reservation section error
+    const reservationDiv = document.querySelector('.reservation-on-file');
+    if (reservationDiv) {
+        reservationDiv.style.borderColor = '';
+        reservationDiv.style.borderWidth = '';
+    }
+}
+
+function showCancellationStatusMessage(message, type) {
+    // Remove existing status message
+    const existingMessage = document.querySelector('.cancellation-status-message');
+    if (existingMessage) {
+        existingMessage.remove();
+    }
+    
+    // Create new status message
+    const statusDiv = document.createElement('div');
+    statusDiv.className = `cancellation-status-message status-message ${type}`;
+    statusDiv.textContent = message;
+    
+    // Insert after the cancellation form
+    const form = document.querySelector('.cancellation-form');
+    form.appendChild(statusDiv);
+    
+    // Auto-remove after 10 seconds for success/error messages
+    if (type !== 'loading') {
+        setTimeout(() => {
+            if (statusDiv.parentNode) {
+                statusDiv.remove();
+            }
+        }, 10000);
+    }
 }

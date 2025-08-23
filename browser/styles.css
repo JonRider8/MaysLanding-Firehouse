@@ -1919,6 +1919,248 @@ header {
     border: 1px solid #FFCDD2;
 }
 
+/* ===== CANCELLATION FORM STYLES ===== */
+.cancellation-form {
+    margin-top: 2rem;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    display: none; /* Hidden by default */
+}
+
+.cancellation-form h2 {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 2rem;
+    color: #A63D40;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    text-decoration: underline;
+    text-decoration-color: #F49F0A;
+}
+
+.cancellation-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cancellation-form label {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+}
+
+.cancellation-form input[type="text"],
+.cancellation-form input[type="email"],
+.cancellation-form textarea {
+    padding: 0.75rem;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    font-family: Tahoma, Geneva, Verdana, sans-serif;
+    width: 100%;
+}
+
+.cancellation-form input[type="text"]:focus,
+.cancellation-form input[type="email"]:focus,
+.cancellation-form textarea:focus {
+    outline: none;
+    border-color: #F49F0A;
+    box-shadow: 0 0 0 3px rgba(244, 159, 10, 0.1);
+}
+
+.cancellation-form textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.cancellation-form input[type="submit"] {
+    background: linear-gradient(135deg, #A63D40 0%, #F49F0A 100%);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.cancellation-form input[type="submit"]:hover {
+    background: linear-gradient(135deg, #8B2F35 0%, #E08F09 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.cancellation-form input[type="submit"]:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Use existing name-inputs-container styling for cancellation form */
+.cancellation-form .name-inputs-container {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+
+.cancellation-form .name-input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.cancellation-form .name-input-group input[type="text"] {
+    width: 100%;
+}
+
+/* Reservation lookup styling */
+.reservation-on-file {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
+
+.reservation-on-file h3 {
+    color: #A63D40;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    text-decoration: underline;
+    text-decoration-color: #F49F0A;
+}
+
+.reservation-checkboxes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.reservation-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: white;
+    transition: background-color 0.3s ease;
+}
+
+.reservation-option:hover {
+    background-color: #f0f0f0;
+}
+
+.reservation-option input[type="checkbox"] {
+    margin-top: 0.25rem;
+    transform: scale(1.2);
+    accent-color: #F49F0A;
+}
+
+.reservation-option label {
+    flex: 1;
+    cursor: pointer;
+    font-weight: normal;
+    margin: 0;
+}
+
+.reservation-option label strong {
+    color: #333;
+    font-size: 1rem;
+}
+
+.reservation-option label small {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.no-reservations-warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.no-reservations-warning p {
+    margin: 0.5rem 0;
+    color: #856404;
+}
+
+.reservations-loading {
+    background-color: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.reservations-loading p {
+    margin: 0;
+    color: #1565c0;
+    font-style: italic;
+}
+
+.reservation-error {
+    background-color: #ffebee;
+    border: 1px solid #ffcdd2;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.reservation-error p {
+    margin: 0;
+    color: #c62828;
+}
+
+/* ===== CANCELLATION BUTTON STYLES ===== */
+.cancellation-button {
+    margin: 2rem 0;
+    text-align: center;
+    width: 100%;
+}
+
+.cancellation-button button {
+    background: linear-gradient(135deg, #A63D40 0%, #F49F0A 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: inherit;
+    max-width: 300px;
+    min-width: 200px;
+}
+
+.cancellation-button button:hover {
+    background: linear-gradient(135deg, #8B2F35 0%, #E08F09 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.cancellation-button button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
 /* ===== FOOTER STYLES ===== */
 footer {
     text-align: center;
