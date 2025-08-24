@@ -413,6 +413,124 @@ app.post('/admin-logout', (req, res) => {
     });
 });
 
+// Admin reservation management endpoints
+app.get('/admin-reservations', requireAuth, async (req, res) => {
+    try {
+        const { status, period } = req.query;
+        let query = '';
+        let values = [];
+        
+        if (status === 'confirmed') {
+            query = `
+                SELECT confirmation_code, first_name, last_name, email, phone_number, 
+                       reservation_date, begin_time, end_time, confirmation_status
+                FROM reservations 
+                WHERE confirmation_status = 'true' 
+                AND reservation_date >= CURRENT_DATE
+                ORDER BY reservation_date ASC, begin_time ASC
+            `;
+        } else if (status === 'pending') {
+            query = `
+                SELECT confirmation_code, first_name, last_name, email, phone_number, 
+                       reservation_date, begin_time, end_time, confirmation_status
+                FROM reservations 
+                WHERE confirmation_status = 'false' 
+                AND reservation_date >= CURRENT_DATE
+                ORDER BY reservation_date ASC, begin_time ASC
+            `;
+        } else if (period === 'recent') {
+            query = `
+                SELECT confirmation_code, first_name, last_name, email, phone_number, 
+                       reservation_date, begin_time, end_time, confirmation_status
+                FROM reservations 
+                WHERE confirmation_status = 'true' 
+                AND reservation_date < CURRENT_DATE
+                AND reservation_date >= CURRENT_DATE - INTERVAL '3 months'
+                ORDER BY reservation_date DESC, begin_time ASC
+            `;
+        } else {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Invalid query parameters' 
+            });
+        }
+        
+        const result = await client.query(query, values);
+        
+        res.json({
+            success: true,
+            reservations: result.rows
+        });
+        
+    } catch (error) {
+        console.error('Error fetching reservations:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+app.post('/admin-confirm-reservation', requireAuth, express.json(), async (req, res) => {
+    try {
+        const { confirmationCode } = req.body;
+        
+        if (!confirmationCode) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Confirmation code is required' 
+            });
+        }
+        
+        // Check if reservation exists and is not already confirmed
+        const checkQuery = `
+            SELECT confirmation_code, first_name, last_name, confirmation_status 
+            FROM reservations 
+            WHERE confirmation_code = $1
+        `;
+        
+        const checkResult = await client.query(checkQuery, [confirmationCode.trim()]);
+        
+        if (checkResult.rows.length === 0) {
+            return res.status(404).json({ 
+                success: false, 
+                message: 'Reservation not found' 
+            });
+        }
+        
+        const reservation = checkResult.rows[0];
+        
+        if (reservation.confirmation_status === 'true') {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Reservation is already confirmed' 
+            });
+        }
+        
+        // Update reservation to confirmed
+        const updateQuery = `
+            UPDATE reservations 
+            SET confirmation_status = 'true' 
+            WHERE confirmation_code = $1
+        `;
+        
+        await client.query(updateQuery, [confirmationCode.trim()]);
+        
+        console.log(`Reservation confirmed: ${confirmationCode} for ${reservation.first_name} ${reservation.last_name}`);
+        
+        res.json({ 
+            success: true, 
+            message: 'Reservation confirmed successfully',
+            reservation: {
+                confirmationCode: confirmationCode,
+                firstName: reservation.first_name,
+                lastName: reservation.last_name
+            }
+        });
+        
+    } catch (error) {
+        console.error('Error confirming reservation:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
 app.get('/', (req, res) => {
     res.redirect('/api/');
 });
