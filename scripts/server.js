@@ -1,4 +1,5 @@
 const express = require('express');
+const session = require('express-session');
 const app = express();
 const cors = require('cors');
 const nodemailer = require('nodemailer');
@@ -12,6 +13,18 @@ const PORT = process.env.PORT || 3001;
 // Basic middleware
 app.use(cors());
 
+// Session configuration
+app.use(session({
+    secret: 'mays-landing-fire-company-admin-secret-2024', // Change this to a secure random string in production
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        secure: false, // Set to true in production with HTTPS
+        httpOnly: true,
+        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+    }
+}));
+
 const client = new Client({
     user: 'postgres',
     host: 'localhost',
@@ -20,7 +33,21 @@ const client = new Client({
     port: 5432,
 });
 
-client.connect();
+// Connect to PostgreSQL with proper error handling
+client.connect()
+    .then(() => {
+        console.log('Connected to PostgreSQL database');
+    })
+    .catch(err => {
+        console.error('PostgreSQL connection error:', err.message);
+        console.log('Server will continue without database functionality');
+        // Don't exit the process - let the server run without DB
+    });
+
+// Handle PostgreSQL connection errors gracefully
+client.on('error', (err) => {
+    console.error('PostgreSQL client error:', err);
+});
 
 // Static file serving first - serve static files at root level
 app.use(express.static(path.join(__dirname, '../browser')));
@@ -50,9 +77,43 @@ const transporter = nodemailer.createTransport({
     }
 });
 
-const apiRouter = require('./api');
-const mainRouter = require('./main-routes');
-app.use('/api', apiRouter);
+const createMainRouter = require('./main-routes');
+
+// Authentication middleware for admin routes
+function requireAuth(req, res, next) {
+    if (req.session && req.session.authenticated) {
+        return next();
+    } else {
+        return res.redirect('/admin/login');
+    }
+}
+
+// Middleware to protect all admin routes except login
+app.use('/admin', (req, res, next) => {
+    // Allow access to login page without authentication
+    if (req.path === '/login') {
+        return next();
+    }
+    
+    // All other admin routes require authentication
+    return requireAuth(req, res, next);
+});
+
+// Also protect /api/admin routes
+app.use('/api/admin', (req, res, next) => {
+    // Allow access to login page without authentication
+    if (req.path === '/login') {
+        return next();
+    }
+    
+    // All other admin routes require authentication
+    return requireAuth(req, res, next);
+});
+
+// Create main router with authentication middleware
+const mainRouter = createMainRouter(requireAuth);
+
+// Mount the main router on /api
 app.use('/api', mainRouter);
 
 // Route to handle hall rental form submission
@@ -312,7 +373,15 @@ app.post('/admin-login', express.json(), async (req, res) => {
         }
         
         // Successful authentication
-        console.log(`Login successful for user '${username}' (${user.first_name} ${user.last_name})`);
+        console.log(`Login successful for user '${username}'`);
+        
+        // Create session
+        req.session.authenticated = true;
+        req.session.user = {
+            id: user.id,
+            username: user.username,
+            email: user.email
+        };
         
         // Return success with user info (excluding password hash)
         res.json({ 
@@ -321,8 +390,6 @@ app.post('/admin-login', express.json(), async (req, res) => {
             user: {
                 id: user.id,
                 username: user.username,
-                firstName: user.first_name,
-                lastName: user.last_name,
                 email: user.email
             }
         });
@@ -331,6 +398,19 @@ app.post('/admin-login', express.json(), async (req, res) => {
         console.error('Error processing admin login:', error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
+});
+
+// Admin logout endpoint
+app.post('/admin-logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('Error destroying session:', err);
+            return res.status(500).json({ success: false, message: 'Error logging out' });
+        }
+        
+        res.clearCookie('connect.sid'); // Clear the session cookie
+        res.json({ success: true, message: 'Logged out successfully' });
+    });
 });
 
 app.get('/', (req, res) => {
@@ -365,13 +445,21 @@ app.get('/join', (req, res) => {
     res.redirect('/api/join');
 });
 
+// Apply authentication middleware to root-level admin redirects
 app.get('/admin/login', (req, res) => {
+    // If user is already authenticated, redirect to dashboard
+    if (req.session && req.session.authenticated) {
+        return res.redirect('/api/admin/dashboard');
+    }
     res.redirect('/api/admin/login');
 });
 
-app.get('/admin/dashboard', (req, res) => {
+app.get('/admin/dashboard', requireAuth, (req, res) => {
     res.redirect('/api/admin/dashboard');
 });
+
+// Protect any other admin routes at root level
+app.use('/admin/*', requireAuth);
 
 process.on('SIGTERM', () => {
     client.end();
@@ -381,6 +469,5 @@ process.on('SIGTERM', () => {
 app.listen(PORT, () => {
   console.log(`Mays Landing Fire Company server is running on port ${PORT}`);
   console.log(`Website: http://localhost:${PORT}`);
-  console.log(`Hall rental form submissions are now handled by this server`);
-  console.log(`Nodemon is watching for file changes...`);
+  console.log(`Server restarted at ${new Date().toLocaleString()}`);
 });
