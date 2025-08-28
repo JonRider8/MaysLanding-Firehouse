@@ -322,8 +322,146 @@ module.exports = {
     formatConfirmationEmail,
     formatCancellationCustomerEmail,
     formatCancellationCoordinatorEmail,
+    formatJoinApplicationEmail,
+    formatJoinConfirmationEmail,
     formatDate,
     formatTime,
     calculateDuration,
     timeToMinutes
 };
+
+// === Email Formatting For Join Application to Coordinator ===
+function formatJoinApplicationEmail(formData) {
+    // Format the experience/certifications
+    const certifications = [];
+    if (formData.firefighter1) certifications.push('Firefighter 1');
+    if (formData.firefighter2) certifications.push('Firefighter 2');
+    if (formData.emtBasic) certifications.push('EMT Basic');
+    if (formData.emtParamedic) certifications.push('EMT Paramedic');
+    if (formData.scuba) certifications.push('Scuba Diver');
+    if (formData.none) certifications.push('None/Other');
+    
+    const certificationsDisplay = certifications.length > 0 ? certifications.join(', ') : 'None selected';
+    
+    return `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+            <div style="background-color: #A63D40; color: white; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;">
+                <h1 style="margin: 0; font-family: 'Bebas Neue', Arial, sans-serif;">New Volunteer Application</h1>
+                <p style="margin: 10px 0 0 0;">Mays Landing Fire Company - Recruitment</p>
+            </div>
+            
+            <div style="padding: 20px; background-color: #f9f9f9;">
+                <div style="background-color: #FFF9E6; padding: 15px; border-radius: 5px; border: 2px solid #F49F0A; margin-bottom: 20px;">
+                    <h3 style="color: #A63D40; margin-top: 0; font-size: 18px;">NEW RECRUITMENT LEAD</h3>
+                    <p style="margin: 0; font-weight: bold;">Application submitted through website join form</p>
+                </div>
+                
+                <h2 style="color: #A63D40; border-bottom: 2px solid #F49F0A; padding-bottom: 10px;">Contact Information</h2>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold; width: 30%;">Name:</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${formData.firstName} ${formData.lastName}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">Email:</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${formData.email}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">Phone:</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${formData.phone}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">Address:</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${formData.address}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd; font-weight: bold;">Age:</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${formData.age} years old</td>
+                    </tr>
+                </table>
+                
+                <h2 style="color: #A63D40; border-bottom: 2px solid #F49F0A; padding-bottom: 10px; margin-top: 30px;">Experience & Certifications</h2>
+                <div style="background-color: white; padding: 15px; border-radius: 5px; border-left: 4px solid #F49F0A;">
+                    <p style="margin: 0; font-size: 16px;"><strong>${certificationsDisplay}</strong></p>
+                </div>
+                
+                ${formData.comments ? `
+                <h2 style="color: #A63D40; border-bottom: 2px solid #F49F0A; padding-bottom: 10px; margin-top: 30px;">Additional Comments</h2>
+                <div style="background-color: white; padding: 15px; border-radius: 5px; border-left: 4px solid #F49F0A;">
+                    ${formData.comments.replace(/\n/g, '<br>')}
+                </div>
+                ` : ''}
+                
+                <div style="margin-top: 30px; padding: 15px; background-color: #E8F5E8; border: 1px solid #4CAF50; border-radius: 5px;">
+                    <h3 style="color: #2E7D32; margin-top: 0;">Recruitment Process Next Steps:</h3>
+                    <p style="margin: 0 0 8px 0;">✅ Contact applicant within 48 hours</p>
+                    <p style="margin: 0 0 8px 0;">✅ Schedule informal meeting/station visit</p>
+                    <p style="margin: 0 0 8px 0;">✅ Explain requirements and expectations</p>
+                    <p style="margin: 0 0 8px 0;">✅ If interested, begin application process</p>
+                    <p style="margin: 0; font-weight: bold; color: #2E7D32;">Goal: Tuesday night visit or phone call</p>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background-color: #FFF3E0; border: 1px solid #FF9800; border-radius: 5px;">
+                    <h4 style="color: #F57C00; margin-top: 0;">Remember to mention:</h4>
+                    <p style="margin: 0 0 5px 0;">• Requirements for joining</p>
+                    <p style="margin: 0 0 5px 0;">• Equipment and gear provided</p>
+                    <p style="margin: 0 0 5px 0;">• Tuesday night meetings at 7pm</p>
+                    <p style="margin: 0;">• Department sponsorship for Firefighter 1 training</p>
+                </div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
+                <p>This application was submitted through the volunteer recruitment form on MaysLandingFire.org</p>
+            </div>
+        </div>
+    `;
+}
+
+// === Email Formatting For Join Application Confirmation to Applicant ===
+function formatJoinConfirmationEmail(formData) {
+    return `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+            <div style="background-color: #A63D40; color: white; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;">
+                <h1 style="margin: 0; font-family: 'Bebas Neue', Arial, sans-serif;">Thank You for Your Interest!</h1>
+                <p style="margin: 10px 0 0 0;">Mays Landing Fire Company - Volunteer Recruitment</p>
+            </div>
+            
+            <div style="padding: 20px; background-color: #f9f9f9;">
+                <p>Dear ${formData.firstName},</p>
+                
+                <p>Thank you for your interest in becoming a volunteer firefighter with the Mays Landing Fire Company! We have received your application and are excited about the possibility of having you join our company.</p>
+                
+                <div style="margin: 20px 0; padding: 15px; background-color: #E8F5E8; border: 1px solid #4CAF50; border-radius: 5px;">
+                    <h3 style="color: #2E7D32; margin-top: 0;">What Happens Next?</h3>
+                    <p style="margin: 0 0 10px 0;">• A member will reach out to contact you within 48 hours</p>
+                    <p style="margin: 0 0 10px 0;">• We'll schedule an informal meeting to discuss the role and answer your questions</p>
+                    <p style="margin: 0;">• You're welcome to visit us any Tuesday night at 7pm to meet the company!</p>
+                </div>
+                
+                <div style="margin: 20px 0; padding: 15px; background-color: #FFF9E6; border: 1px solid #F49F0A; border-radius: 5px;">
+                    <h3 style="color: #A63D40; margin-top: 0;">Remember:</h3>
+                    <p style="margin: 0 0 8px 0;">✅ All training is provided <strong>free of charge</strong></p>
+                    <p style="margin: 0 0 8px 0;">✅ Turnout gear and equipment provided</p>
+                    <p style="margin: 0 0 8px 0;">✅ Department sponsors Firefighter 1 certification</p>
+                    <p style="margin: 0;">✅ Tuesday night meetings at 7pm</p>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <p><strong>Questions before we contact you?</strong></p>
+                    <p>📧 <a href="mailto:Contact@MaysLandingFire.org">Contact@MaysLandingFire.org</a></p>
+                    <p>📞 <a href="tel:6096251628">(609) 625-1628</a></p>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
+                        <p style="margin: 0; font-size: 14px; color: #666;"><strong>Station Address:</strong></p>
+                        <p style="margin: 5px 0;">Reliance Hose Co. #1</p>
+                        <p style="margin: 0;">6081 Reliance Avenue, Mays Landing, NJ 08330</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
+                <p>Mays Landing Fire Company - Proudly serving our community since 1894</p>
+            </div>
+        </div>
+    `;
+}

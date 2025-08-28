@@ -57,6 +57,22 @@ function createRouter(requireAuth) {
         }
     });
 
+    // Route to serve join.html
+    router.get('/join', async (req, res) => {
+        try {
+            const joinHtmlPath = path.join(__dirname, '../browser/join.html');
+
+            if (fs.existsSync(joinHtmlPath)) {
+                res.sendFile(joinHtmlPath);
+            } else {
+                res.status(404).send('join.html not found');
+            }
+        } catch (error) {
+            console.error('Error serving join.html:', error);
+            res.status(500).send('Server error');
+        }
+    });
+
     // Route to serve hall-rental.html
     router.get('/hall-rental', async (req, res) => {
         try {

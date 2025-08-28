@@ -5,7 +5,7 @@ const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
 const bcrypt = require('bcryptjs');
-const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, generateConfirmationCode } = require('./email-formatting');
+const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, formatJoinApplicationEmail, formatJoinConfirmationEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
 
 const PORT = process.env.PORT || 3001;
@@ -204,6 +204,51 @@ app.post('/submit-rental-form', express.json(), async (req, res) => {
         
     } catch (error) {
         console.error('Error processing form submission:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// Route to handle join application form submission
+app.post('/submit-join-application', express.json(), async (req, res) => {
+    console.log('Join application submission received');
+    console.log('Request body:', req.body);
+    
+    try {
+        const formData = req.body;
+        
+        // Validate required fields
+        if (!formData.firstName || !formData.lastName || !formData.email) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'First name, last name, and email are required' 
+            });
+        }
+        
+        // Format the join application email content
+        const emailContent = formatJoinApplicationEmail(formData);
+        
+        // Send email to recruitment coordinator (same as hall coordinator)
+        await transporter.sendMail({
+            from: "jonpriderbiz@gmail.com",
+            to: "jonpriderbiz@gmail.com", // Main recipient (hall coordinator email)
+            cc: "mousii666@gmail.com", // Copy to your email
+            subject: `New Volunteer Application - ${formData.firstName} ${formData.lastName}`,
+            html: emailContent
+        });
+        
+        // Send confirmation email to the applicant
+        await transporter.sendMail({
+            from: "jonpriderbiz@gmail.com",
+            to: formData.email,
+            subject: "Mays Landing Fire Company - Volunteer Application Received",
+            html: formatJoinConfirmationEmail(formData)
+        });
+        
+        console.log(`Join application submitted by ${formData.firstName} ${formData.lastName}`);
+        res.json({ success: true, message: 'Application submitted successfully! We will contact you soon.' });
+        
+    } catch (error) {
+        console.error('Error processing join application:', error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
 });

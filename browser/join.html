@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join - Mays Landing Fire Company</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts/navbar-script.js" defer></script>
+    <script src="scripts/join-script.js" defer></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div id="logo"><a href="/"><img src="images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></div>
+        <ul>
+            <li><a href="/">HOME</a></li>
+            <li class="dropdown">
+                <a href="/about">ABOUT</a>
+                <div class="dropdown-content">
+                    <a href="/about?section=company-info">Company Info</a>
+                    <a href="/about?section=apparatus">Apparatus</a>
+                    <a href="/about?section=history">Our History</a>
+                </div>
+            </li>
+            <li><a href="/events">EVENTS</a></li>
+            <li><a href="/apparel">APPAREL</a></li>
+            <li><a href="/education">EDUCATION</a></li>
+            <li><a href="/donation">DONATION</a></li>
+            <li><a href="/hall-rental">HALL RENTAL</a></li>
+            <li><a href="/join" class="current-page">JOIN</a></li>
+        </ul>
+        
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+    </nav>
+    
+    <!-- Mobile menu overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+        <ul>
+            <li><a href="/">HOME</a></li>
+            <li class="dropdown">
+                <a href="/about">ABOUT</a>
+                <div class="dropdown-content">
+                    <a href="/about?section=company-info">Company Info</a>
+                    <a href="/about?section=apparatus">Apparatus</a>
+                    <a href="/about?section=history">Our History</a>
+                </div>
+            </li>
+            <li><a href="/events">EVENTS</a></li>
+            <li><a href="/apparel">APPAREL</a></li>
+            <li><a href="/education">EDUCATION</a></li>
+            <li><a href="/donation">DONATION</a></li>
+            <li><a href="/hall-rental">HALL RENTAL</a></li>
+            <li><a href="/join" class="current-page">JOIN</a></li>
+        </ul>
+    </div>
+
+    <div class="content-container">
+        <div class="join-content">
+            <h1>Join Our Department</h1>
+            
+            <div class="requirements-expectations-container">
+                <section class="requirements-section">
+                    <h2>Membership Requirements</h2>
+                    <ul>
+                        <li><strong>Age:</strong> Must be 18 or older</li>
+                        <li><strong>Screening:</strong> Must pass a physical fitness test, drug test, and background check</li>
+                        <li><strong>Driver's License:</strong> Valid NJ driver's license required to operate fire apparatus (CDL not required for emergency vehicles in NJ)</li>
+                        <li><strong>Approval:</strong> Must be approved by both the Township Committee and Fire Company Membership Committee</li>
+                        <li><strong>Residence:</strong> Must live within our response area</li>
+                    </ul>
+                    <p>After showing commitment, the department will sponsor you for Firefighter 1 training (state-certified, includes live fire training — normally $200–$300 plus gear, covered by the department)</p>
+                </section>
+
+                <section class="expectations-section">
+                    <h2>What to Expect as a Member</h2>
+                    <p>Issued your own pager, turnout gear, and locker</p>
+                    
+                    <h3>Participate in:</h3>
+                    <ul>
+                        <li>Emergency calls (alarms, fires, etc.)</li>
+                        <li>Meetings, work details, and drills</li>
+                        <li>Learn directly from experienced firefighters</li>
+                    </ul>
+                </section>
+            </div>
+
+            <section class="chief-message">
+                <h2>A Word From the Chief</h2>
+                <div class="chief-message-content">
+                    <blockquote>
+                        "If you are interested in becoming a member please fill out the form below, or you are welcome to stop by on any Tuesday night around 7pm. Training and equipment are provided free of charge."
+                        <cite>— Lou DiMartine, Chief</cite>
+                    </blockquote>
+                    <img src="images/temp/temp-profile.webp" alt="Fire Chief Lou DiMartine" class="chief-image">
+                </div>
+            </section>
+
+            
+            <section class="apply-form">
+                <h2>Apply Now</h2>
+                <form action="#" method="post">
+                    <div class="form-group">
+                        <div class="name-inputs-container">
+                            <div class="name-input-group">
+                                <label for="firstName">First Name:</label>
+                                <input type="text" id="firstName" name="firstName" required>
+                            </div>
+                            <div class="name-input-group">
+                                <label for="lastName">Last Name:</label>
+                                <input type="text" id="lastName" name="lastName" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="email-phone-container">
+                            <div class="email-phone-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" class="form-input" required>
+                            </div>
+                            <div class="email-phone-group">
+                                <label for="phone">Phone</label>
+                                <input type="tel" id="phone" class="form-input" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="experience">Experience/Certifications</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="firefighter1" name="firefighter1" value="firefighter1">
+                                <label for="firefighter1">Firefighter 1</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="firefighter2" name="firefighter2" value="firefighter2">
+                                <label for="firefighter2">Firefighter 2</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="emt-basic" name="emt-basic" value="emt-basic">
+                                <label for="emt-basic">EMT Basic</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="emt-paramedic" name="emt-paramedic" value="emt-paramedic">
+                                <label for="emt-paramedic">EMT Paramedic</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="scuba" name="scuba" value="scuba">
+                                <label for="scuba">Scuba Diver</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="none" name="none" value="none">
+                                <label for="none">None/Other (specify in the comment section below)</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="comments">Comments</label>
+                        <textarea id="comments" class="form-input" rows="4" placeholder="Optional: Tell us about yourself, your interests, or ask any questions..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </form>
+            </section>
+            
+            <section class="contact-section">
+                <h2>Contact Us to Learn More</h2>
+                <div class="contact-info">
+                    <p>📧 <a href="mailto:Recruitment@Mayslandingfire.org">Recruitment@Mayslandingfire.org</a></p>
+                    <p>📞 <a href="tel:6096251628">609.625.1628</a></p>
+                    
+                    <div class="address">
+                        <p>Reliance Hose Co. #1</p>
+                        <p>6081 Reliance Avenue</p>
+                        <p>Mays Landing, NJ 08330</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2023 Mays Landing Firehouse. All rights reserved.</p>
+    </footer>
+    
+</body>
+</html>
