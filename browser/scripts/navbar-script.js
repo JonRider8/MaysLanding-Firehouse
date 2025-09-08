@@ -62,7 +62,7 @@ function initializeMobileMenu() {
         
         // Handle dropdown navigation clicks (for about page)
         const dropdownLinks = mobileMenuOverlay.querySelectorAll('.dropdown-content a');
-        console.log(`Found ${dropdownLinks.length} dropdown links`);
+        //console.log(`Found ${dropdownLinks.length} dropdown links`);
         
         dropdownLinks.forEach(link => {
             link.addEventListener('click', function(e) {

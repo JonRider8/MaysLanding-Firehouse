@@ -621,6 +621,39 @@ app.get('/admin/dashboard', requireAuth, (req, res) => {
     res.redirect('/api/admin/dashboard');
 });
 
+// API endpoint to fetch articles by section_id
+app.get('/api/articles/:sectionId', async (req, res) => {
+    try {
+        const sectionId = parseInt(req.params.sectionId);
+        console.log('Fetching articles for section ID:', sectionId);
+        
+        if (isNaN(sectionId)) {
+            return res.status(400).json({ success: false, message: 'Invalid section ID' });
+        }
+        
+        // Query articles from the database
+        const query = `
+            SELECT article_id, title, content, author, published_at, is_published
+            FROM articles 
+            WHERE section_id = $1 AND is_published = true 
+            ORDER BY published_at ASC
+        `;
+        
+        console.log('Executing query:', query, 'with sectionId:', sectionId);
+        const result = await client.query(query, [sectionId]);
+        console.log('Query result:', result.rows.length, 'articles found');
+        
+        res.json({
+            success: true,
+            articles: result.rows
+        });
+        
+    } catch (error) {
+        console.error('Error fetching articles:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
 // Protect any other admin routes at root level
 app.use('/admin/*', requireAuth);
 

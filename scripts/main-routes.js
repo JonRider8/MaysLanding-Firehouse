@@ -89,6 +89,22 @@ function createRouter(requireAuth) {
         }
     });
 
+        // Route to serve education.html
+    router.get('/education', async (req, res) => {
+        try {
+            const educationHtmlPath = path.join(__dirname, '../browser/education.html');
+
+            if (fs.existsSync(educationHtmlPath)) {
+                res.sendFile(educationHtmlPath);
+            } else {
+                res.status(404).send('education.html not found');
+            }
+        } catch (error) {
+            console.error('Error serving education.html:', error);
+            res.status(500).send('Server error');
+        }
+    });
+
     router.get('/admin/login', async (req, res) => {
         try {
             // If user is already authenticated, redirect to dashboard

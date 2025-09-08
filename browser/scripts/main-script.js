@@ -22,7 +22,7 @@ function showSlide(index, carouselId) {
         return;
     }
     
-    console.log(`Showing slide ${index} for carousel '${carouselId}'`);
+    //console.log(`Showing slide ${index} for carousel '${carouselId}'`);
     
     // Remove active class from all indicators
     carouselData.indicators.forEach(indicator => indicator.classList.remove('active'));
@@ -34,12 +34,12 @@ function showSlide(index, carouselId) {
     
     // Move carousel to show the correct slide
     carouselData.carousel.style.transform = `translateX(-${index * 100}%)`;
-    console.log(`Carousel '${carouselId}' moved to slide ${index}`);
+    //console.log(`Carousel '${carouselId}' moved to slide ${index}`);
 }
 
 // Function to change slide (next/previous) for a specific carousel
 function changeSlide(direction, isManual = false, carouselId = 'left') {
-    console.log(`changeSlide called: direction=${direction}, isManual=${isManual}, carouselId=${carouselId}`);
+    //console.log(`changeSlide called: direction=${direction}, isManual=${isManual}, carouselId=${carouselId}`);
     
     const carouselData = carousels[carouselId];
     if (!carouselData || !carouselData.slides || carouselData.totalSlides === 0) {
@@ -67,7 +67,7 @@ function changeSlide(direction, isManual = false, carouselId = 'left') {
 
 // Function to go to a specific slide for a specific carousel
 function currentSlide(index, carouselId = 'left') {
-    console.log(`currentSlide called: index=${index}, carouselId=${carouselId}`);
+    //console.log(`currentSlide called: index=${index}, carouselId=${carouselId}`);
     
     const carouselData = carousels[carouselId];
     if (!carouselData || !carouselData.slides || carouselData.totalSlides === 0) {
@@ -90,7 +90,7 @@ function startAutoSlide() {
         return;
     }
 
-    console.log('Starting auto-slide for all carousels');
+    //console.log('Starting auto-slide for all carousels');
     
     Object.keys(carousels).forEach(carouselId => {
         const carouselData = carousels[carouselId];
@@ -113,7 +113,7 @@ function pauseAutoSlide(carouselId) {
         return;
     }
     
-    console.log(`Pausing auto-slide for carousel '${carouselId}'`);
+    //console.log(`Pausing auto-slide for carousel '${carouselId}'`);
     const carouselData = carousels[carouselId];
     
     if (carouselData && carouselData.autoSlideInterval) {
@@ -228,21 +228,143 @@ function closeCarouselLightbox() {
     }
 }
 
+// ===== ARTICLE LOADING FUNCTIONALITY =====
+
+// Function to load articles from the database
+async function loadArticles(sectionId) {
+    try {
+        const response = await fetch(`/api/articles/${sectionId}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            console.error('Failed to load articles:', data.message);
+            return [];
+        }
+        
+        return data.articles;
+    } catch (error) {
+        console.error('Error loading articles:', error);
+        return [];
+    }
+}
+
+// Function to format article content and convert newlines to paragraphs
+function formatArticleContent(content) {
+    if (!content) return '';
+    
+    // If content already contains HTML tags, return as is
+    if (content.includes('<') && content.includes('>')) {
+        return content;
+    }
+    
+    // Otherwise, convert line breaks to paragraphs
+    return content.split('\n\n').map(paragraph => 
+        paragraph.trim() ? `<p>${paragraph.trim()}</p>` : ''
+    ).filter(p => p).join('');
+}
+
+// Function to create article element
+function createArticleElement(article, index) {
+    const articleDiv = document.createElement('div');
+    
+    // Add section divider before each article (including the first one)
+    const divider = document.createElement('div');
+    divider.className = 'section-divider';
+    articleDiv.appendChild(divider);
+    
+    // Create article content
+    const articleContent = document.createElement('div');
+    articleContent.className = 'article';
+    
+    // Generate CSS-friendly class name from title
+    const className = article.title.toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .replace(/\s+/g, '-')
+        .substring(0, 30);
+    
+    const innerDiv = document.createElement('div');
+    innerDiv.className = className;
+    
+    // Add title
+    const title = document.createElement('h2');
+    title.textContent = article.title;
+    innerDiv.appendChild(title);
+    
+    // Add content (HTML formatted)
+    const contentDiv = document.createElement('div');
+    contentDiv.innerHTML = formatArticleContent(article.content);
+    innerDiv.appendChild(contentDiv);
+    
+    // Add author and date if available
+    if (article.author || article.created_at) {
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'article-meta';
+        metaDiv.style.fontSize = '0.9em';
+        metaDiv.style.color = '#666';
+        metaDiv.style.marginTop = '15px';
+        
+        let metaText = '';
+        if (article.author) {
+            metaText += `By ${article.author}`;
+        }
+        if (article.created_at) {
+            const date = new Date(article.created_at).toLocaleDateString();
+            metaText += metaText ? ` • ${date}` : `Published ${date}`;
+        }
+        
+        metaDiv.textContent = metaText;
+        innerDiv.appendChild(metaDiv);
+    }
+    
+    articleContent.appendChild(innerDiv);
+    articleDiv.appendChild(articleContent);
+    
+    return articleDiv;
+}
+
+// Function to load and display articles
+async function loadAndDisplayArticles() {
+    const articlesContainer = document.getElementById('articles-container');
+    if (!articlesContainer) {
+        console.log('Articles container not found');
+        return;
+    }
+    
+    //console.log('Loading articles for section 3...');
+    const articles = await loadArticles(3);
+    
+    if (articles.length === 0) {
+        articlesContainer.innerHTML = '<p>No articles available at this time.</p>';
+        return;
+    }
+    
+    console.log(`Loaded ${articles.length} articles`);
+    
+    // Clear existing content
+    articlesContainer.innerHTML = '';
+    
+    // Create and append article elements
+    articles.forEach((article, index) => {
+        const articleElement = createArticleElement(article, index);
+        articlesContainer.appendChild(articleElement);
+    });
+}
+
 // Initialize all functionality when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM Content Loaded - initializing main page functionality');
-    console.log('Current page path:', window.location.pathname);
+    //console.log('DOM Content Loaded - initializing main page functionality');
+    //console.log('Current page path:', window.location.pathname);
     
     // Check if we're on the main page
     const currentPath = window.location.pathname;
     const isMainPage = currentPath === '/' || currentPath === '/api/' || currentPath.includes('main') || currentPath === '';
-    console.log('Is main page:', isMainPage);
+    //console.log('Is main page:', isMainPage);
     
     // Initialize carousels only on main page
     if (isMainPage) {
-        console.log('Initializing carousels...');
+        //console.log('Initializing carousels...');
         const carouselContainers = document.querySelectorAll('.carousel-container[data-carousel]');
-        console.log('Found carousel containers:', carouselContainers.length);
+        //console.log('Found carousel containers:', carouselContainers.length);
         
         carouselContainers.forEach(container => {
             const carouselId = container.getAttribute('data-carousel');
@@ -279,15 +401,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
             
-            console.log(`Carousel '${carouselId}' initialized with ${slides.length} slides`);
+            //console.log(`Carousel '${carouselId}' initialized with ${slides.length} slides`);
             showSlide(0, carouselId);
         });
         
         // Start auto-slide for all carousels
         setTimeout(() => {
-            console.log('Starting auto-slide after delay...');
+            //console.log('Starting auto-slide after delay...');
             startAutoSlide();
         }, 1000);
+        
+        // Load and display articles
+        loadAndDisplayArticles();
     } else {
         console.log('Not on main page, skipping carousel initialization');
     }
