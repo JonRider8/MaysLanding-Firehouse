@@ -633,7 +633,7 @@ app.get('/api/articles/:sectionId', async (req, res) => {
         
         // Query articles from the database
         const query = `
-            SELECT article_id, title, content, author, published_at, is_published
+            SELECT article_id, section_id, title, content, author, published_at, is_published
             FROM articles 
             WHERE section_id = $1 AND is_published = true 
             ORDER BY published_at ASC
@@ -650,6 +650,160 @@ app.get('/api/articles/:sectionId', async (req, res) => {
         
     } catch (error) {
         console.error('Error fetching articles:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// GET endpoint for a single article by ID - admin only
+app.get('/api/article/:articleId', requireAuth, async (req, res) => {
+    try {
+        const articleId = parseInt(req.params.articleId);
+        console.log('Fetching article with ID:', articleId);
+        
+        if (isNaN(articleId)) {
+            return res.status(400).json({ success: false, message: 'Invalid article ID' });
+        }
+        
+        // Query single article from the database
+        const query = `
+            SELECT article_id, section_id, title, content, author, published_at, is_published
+            FROM articles 
+            WHERE article_id = $1
+        `;
+        
+        const result = await client.query(query, [articleId]);
+        
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Article not found' });
+        }
+        
+        res.json({
+            success: true,
+            article: result.rows[0]
+        });
+        
+    } catch (error) {
+        console.error('Error fetching article:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// DELETE endpoint for articles - admin only
+app.delete('/api/articles/:articleId', requireAuth, async (req, res) => {
+    try {
+        const articleId = parseInt(req.params.articleId);
+        console.log('Deleting article with ID:', articleId);
+        
+        if (isNaN(articleId)) {
+            return res.status(400).json({ success: false, message: 'Invalid article ID' });
+        }
+        
+        // Delete the article from the database
+        const query = 'DELETE FROM articles WHERE article_id = $1';
+        const result = await client.query(query, [articleId]);
+        
+        if (result.rowCount === 0) {
+            return res.status(404).json({ success: false, message: 'Article not found' });
+        }
+        
+        console.log(`Successfully deleted article with ID: ${articleId}`);
+        res.json({
+            success: true,
+            message: 'Article deleted successfully'
+        });
+        
+    } catch (error) {
+        console.error('Error deleting article:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// POST endpoint for creating new articles - admin only
+app.post('/api/articles', requireAuth, async (req, res) => {
+    try {
+        const { section_id, title, content, author } = req.body;
+        console.log('Creating new article:', { section_id, title, author });
+        
+        // Validate required fields
+        if (!section_id || !title || !content || !author) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Missing required fields: section_id, title, content, and author are required' 
+            });
+        }
+        
+        // Insert the new article into the database
+        const query = `
+            INSERT INTO articles (section_id, title, content, author, is_published, published_at) 
+            VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+            RETURNING article_id, section_id, title, content, author, published_at, is_published
+        `;
+        
+        const result = await client.query(query, [section_id, title, content, author, true]);
+        
+        if (result.rows.length === 0) {
+            return res.status(500).json({ success: false, message: 'Failed to create article' });
+        }
+        
+        const newArticle = result.rows[0];
+        console.log(`Successfully created article with ID: ${newArticle.article_id}`);
+        
+        res.json({
+            success: true,
+            message: 'Article created successfully',
+            article: newArticle
+        });
+        
+    } catch (error) {
+        console.error('Error creating article:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// PUT endpoint for updating articles - admin only
+app.put('/api/articles/:articleId', requireAuth, async (req, res) => {
+    try {
+        const articleId = parseInt(req.params.articleId);
+        const { title, content, author } = req.body;
+        console.log('Updating article with ID:', articleId, { title, author });
+        
+        if (isNaN(articleId)) {
+            return res.status(400).json({ success: false, message: 'Invalid article ID' });
+        }
+        
+        // Validate required fields
+        if (!title || !content || !author) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Missing required fields: title, content, and author are required' 
+            });
+        }
+        
+        // Update the article in the database
+        const query = `
+            UPDATE articles 
+            SET title = $2, content = $3, author = $4, updated_at = CURRENT_TIMESTAMP 
+            WHERE article_id = $1
+            RETURNING article_id, section_id, title, content, author, published_at, is_published, updated_at
+        `;
+        
+        const result = await client.query(query, [articleId, title, content, author]);
+        
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Article not found' });
+        }
+        
+        const updatedArticle = result.rows[0];
+        console.log(`Successfully updated article with ID: ${updatedArticle.article_id}`);
+        
+        res.json({
+            success: true,
+            message: 'Article updated successfully',
+            article: updatedArticle
+        });
+        
+    } catch (error) {
+        console.error('Error updating article:', error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
 });
