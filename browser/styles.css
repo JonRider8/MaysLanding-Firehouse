@@ -3137,6 +3137,8 @@ h1, h2, h3, h4, h5, h6 {
     padding: 2rem;
     max-width: 1200px;
     margin: 0 auto;
+    min-height: calc(100vh - 80px);
+    background: var(--gradient-smokey);
 }
 
 .education-content h1 {
@@ -3300,6 +3302,14 @@ h1, h2, h3, h4, h5, h6 {
     position: relative;
     max-height: 8rem;
     overflow: hidden;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.article-content-preview p {
+    margin: 0 0 0.5rem 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .article-content-preview .fade-out {
@@ -3310,6 +3320,7 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0 0.5rem;
     font-weight: bold;
     color: var(--text-muted);
+    margin: 0;
 }
 
 .article-meta {
@@ -3534,7 +3545,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ===== ARTICLE EDITOR STYLES ===== */
 .article-editor-container {
-    background: var(--gradient-primary);
+    background: var(--gradient-smoky);
     border-radius: var(--radius-large);
     padding: 2rem;
     margin-top: 2rem;
@@ -3618,6 +3629,113 @@ h1, h2, h3, h4, h5, h6 {
     border-bottom-left-radius: var(--radius-medium);
     border-bottom-right-radius: var(--radius-medium);
     border-top: none;
+}
+
+/* Education Management Styles */
+.education-management {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--gradient-smoky);
+    min-height: 100vh;
+    color: white;
+}
+
+.education-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.education-header h2 {
+    margin: 0;
+    font-size: 2rem;
+    font-family: var(--font-heading);
+}
+
+.education-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+.education-section {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-large);
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.education-section .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.education-section .section-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-family: var(--font-heading);
+    color: white;
+}
+
+.education-section .create-btn {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-medium);
+    font-weight: bold;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    font-size: 0.9rem;
+}
+
+.education-section .create-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+.adult-section {
+    border-left: 4px solid #FF6B35;
+}
+
+.youth-section {
+    border-left: 4px solid #4ECDC4;
+}
+
+/* Responsive Design for Education Management */
+@media (max-width: 1200px) {
+    .education-sections {
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .education-management {
+        padding: 1rem;
+    }
+    
+    .education-section {
+        padding: 1.5rem;
+    }
+    
+    .education-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .education-section .section-header {
+        flex-direction: column;
+        text-align: center;
+    }
 }
 
 /* Custom Quill Editor Styling - Match Homepage Article Styling */
@@ -4397,5 +4515,52 @@ footer {
     .apply-form #age {
         width: 50%;
         max-width: 200px;
+    }
+}
+
+/* Education-specific Quill Editor Styling - Larger Editor */
+#education-editor .ql-editor,
+#edit-education-editor .ql-editor {
+    min-height: 400px !important;
+    font-size: 1rem !important;
+}
+
+#education-editor .ql-container,
+#edit-education-editor .ql-container {
+    min-height: 450px !important;
+}
+
+#education-editor,
+#edit-education-editor {
+    margin-bottom: 1rem;
+}
+
+/* Make education editor containers larger overall */
+.education-management .article-editor-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.education-management .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.education-management .form-group label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+/* Responsive adjustments for education editor */
+@media (max-width: 768px) {
+    #education-editor .ql-editor,
+    #edit-education-editor .ql-editor {
+        min-height: 300px !important;
+    }
+    
+    #education-editor .ql-container,
+    #edit-education-editor .ql-container {
+        min-height: 350px !important;
     }
 }

@@ -62,6 +62,12 @@ function backToDashboard() {
         homeContainer.remove();
     }
     
+    // Remove education management container
+    const educationContainer = document.getElementById('education-management');
+    if (educationContainer) {
+        educationContainer.remove();
+    }
+    
     // Close any open modals
     closeEditModal();
     
@@ -371,8 +377,10 @@ function createArticleCard(article) {
 }
 
 function truncateContent(content, maxLength) {
-    // Strip HTML tags for length calculation
+    // Strip HTML tags to get plain text for length calculation
     const textContent = content.replace(/<[^>]*>/g, '');
+    
+    // If the text content is shorter than maxLength, return original content
     if (textContent.length <= maxLength) {
         return content;
     }
@@ -388,60 +396,12 @@ function truncateContent(content, maxLength) {
         truncated = textContent.substring(0, lastSpace);
     }
     
-    // Create a temporary div to properly handle HTML truncation
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = content;
+    // Simple approach: strip HTML and add basic formatting back
+    // This prevents malformed HTML that causes overlapping text
+    const sentences = truncated.split(/(?<=[.!?])\s+/).filter(s => s.trim());
+    const formattedContent = sentences.map(sentence => `<p>${sentence.trim()}</p>`).join('');
     
-    let currentLength = 0;
-    let result = '';
-    
-    function processNode(node) {
-        if (currentLength >= truncated.length) return false;
-        
-        if (node.nodeType === Node.TEXT_NODE) {
-            const remainingLength = truncated.length - currentLength;
-            const nodeText = node.textContent;
-            
-            if (currentLength + nodeText.length <= truncated.length) {
-                result += nodeText;
-                currentLength += nodeText.length;
-                return true;
-            } else {
-                const partialText = nodeText.substring(0, remainingLength);
-                result += partialText;
-                currentLength += partialText.length;
-                return false;
-            }
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-            const tagName = node.tagName.toLowerCase();
-            result += `<${tagName}`;
-            
-            // Add attributes
-            for (let attr of node.attributes) {
-                result += ` ${attr.name}="${attr.value}"`;
-            }
-            result += '>';
-            
-            // Process children
-            let shouldContinue = true;
-            for (let child of node.childNodes) {
-                if (!processNode(child)) {
-                    shouldContinue = false;
-                    break;
-                }
-            }
-            
-            result += `</${tagName}>`;
-            return shouldContinue;
-        }
-        return true;
-    }
-    
-    for (let child of tempDiv.childNodes) {
-        if (!processNode(child)) break;
-    }
-    
-    return result + '<span class="fade-out">...</span>';
+    return formattedContent + '<p class="fade-out">...</p>';
 }
 
 function toggleArticleView(articleId) {
@@ -883,8 +843,491 @@ function saveArticle() {
 
 
 function manageEducation() {
-    alert('Education Management feature coming soon!');
-    // TODO: Implement education management
+    // Hide dashboard cards and show education management
+    const dashboardCards = document.querySelector('.dashboard-cards');
+    const dashboardContent = document.querySelector('.dashboard-content');
+    
+    // Hide the cards
+    dashboardCards.style.display = 'none';
+    
+    // Create education management container
+    const educationContainer = document.createElement('div');
+    educationContainer.className = 'education-management';
+    educationContainer.id = 'education-management';
+    
+    educationContainer.innerHTML = `
+        <div class="education-header">
+            <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
+            <h2>Education Page Article Management</h2>
+        </div>
+        
+        <div class="education-sections">
+            <!-- Adult Education Section -->
+            <div class="education-section adult-section">
+                <div class="section-header">
+                    <h3>Adult Fire Safety Information</h3>
+                    <button class="create-btn" onclick="createNewEducationArticle(2)">+ Create Adult Article</button>
+                </div>
+                <div class="articles-grid" id="adult-articles-grid">
+                    <div class="loading">Loading adult education articles...</div>
+                </div>
+            </div>
+            
+            <!-- Youth Education Section -->
+            <div class="education-section youth-section">
+                <div class="section-header">
+                    <h3>Youth Fire Safety Information</h3>
+                    <button class="create-btn" onclick="createNewEducationArticle(1)">+ Create Youth Article</button>
+                </div>
+                <div class="articles-grid" id="youth-articles-grid">
+                    <div class="loading">Loading youth education articles...</div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add the education container to dashboard content
+    dashboardContent.appendChild(educationContainer);
+    
+    // Load education articles for both sections
+    loadEducationArticles(2, 'adult-articles-grid'); // Adult articles
+    loadEducationArticles(1, 'youth-articles-grid'); // Youth articles
+}
+
+async function loadEducationArticles(sectionId, containerId) {
+    try {
+        const response = await fetch(`/api/articles/${sectionId}`, {
+            credentials: 'include'
+        });
+        const data = await response.json();
+        
+        const container = document.getElementById(containerId);
+        if (data.success && data.articles.length > 0) {
+            container.innerHTML = data.articles.map(article => createEducationArticleCard(article)).join('');
+        } else {
+            const sectionName = sectionId === 2 ? 'adult' : 'youth';
+            container.innerHTML = `<div class="no-data">No ${sectionName} education articles found. Create your first article!</div>`;
+        }
+    } catch (error) {
+        console.error('Error loading education articles:', error);
+        document.getElementById(containerId).innerHTML = '<div class="error">Error loading articles</div>';
+    }
+}
+
+function createEducationArticleCard(article) {
+    // Truncate content to about 8rem worth of text (roughly 500 characters)
+    const truncatedContent = truncateContent(article.content, 500);
+    const date = new Date(article.published_at).toLocaleDateString();
+
+    return `
+        <div class="article-card" data-article-id="${article.article_id}">
+            <div class="article-preview">
+                <h3>${article.title}</h3>
+                <div class="article-content-preview">${truncatedContent}</div>
+                <div class="article-meta">
+                    <span>By ${article.author || 'Unknown'}</span>
+                    <span>${date}</span>
+                </div>
+            </div>
+            <div class="article-actions">
+                <button class="view-btn" onclick="toggleEducationArticleView(${article.article_id})">View Full</button>
+                <button class="edit-btn" onclick="editEducationArticle(${article.article_id})">Edit/Delete</button>
+            </div>
+            <div class="article-full-content" style="display: none;">
+                ${article.content}
+            </div>
+        </div>
+    `;
+}
+
+function toggleEducationArticleView(articleId) {
+    const card = document.querySelector(`[data-article-id="${articleId}"]`);
+    const preview = card.querySelector('.article-preview');
+    const fullContent = card.querySelector('.article-full-content');
+    const viewBtn = card.querySelector('.view-btn');
+    
+    if (fullContent.style.display === 'none') {
+        // Show full content
+        preview.style.display = 'none';
+        fullContent.style.display = 'block';
+        viewBtn.textContent = 'Close Full View';
+        card.classList.add('expanded');
+    } else {
+        // Show preview
+        preview.style.display = 'block';
+        fullContent.style.display = 'none';
+        viewBtn.textContent = 'View Full';
+        card.classList.remove('expanded');
+    }
+}
+
+function editEducationArticle(articleId) {
+    // Show edit/delete options without expanding the article
+    showEducationEditDeleteModal(articleId);
+}
+
+function showEducationEditDeleteModal(articleId) {
+    const modal = document.createElement('div');
+    modal.className = 'edit-modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <h3>Article Actions</h3>
+            <p>What would you like to do with this article?</p>
+            <div class="modal-actions">
+                <button class="edit-action-btn" onclick="openEducationEditForm(${articleId})">Edit Article</button>
+                <button class="delete-action-btn" onclick="deleteEducationArticle(${articleId})">Delete Article</button>
+                <button class="cancel-btn" onclick="closeEducationEditModal()">Cancel</button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Close modal when clicking outside
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeEducationEditModal();
+        }
+    });
+}
+
+function closeEducationEditModal() {
+    const modal = document.querySelector('.edit-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function openEducationEditForm(articleId) {
+    closeEducationEditModal();
+    
+    // Fetch the article data first
+    fetch(`/api/article/${articleId}`, {
+        credentials: 'include'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showEducationEditArticleForm(data.article);
+        } else {
+            alert('Error loading article: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error loading article:', error);
+        alert('Error loading article. Please try again.');
+    });
+}
+
+function showEducationEditArticleForm(article) {
+    // Hide the education sections
+    const educationSections = document.querySelector('.education-sections');
+    educationSections.style.display = 'none';
+    
+    // Create the article editor container
+    const educationContainer = document.getElementById('education-management');
+    const editorContainer = document.createElement('div');
+    editorContainer.className = 'article-editor-container';
+    editorContainer.id = 'edit-education-article-editor-container';
+    
+    const sectionName = article.section_id === 2 ? 'Adult' : 'Youth';
+    
+    editorContainer.innerHTML = `
+        <div class="editor-header">
+            <h3>Edit ${sectionName} Education Article</h3>
+            <button class="cancel-editor-btn" onclick="cancelEditEducationArticle()">Cancel</button>
+        </div>
+        
+        <div class="article-form">
+            <div class="form-group">
+                <label for="edit-education-article-title">Article Title:</label>
+                <input type="text" id="edit-education-article-title" placeholder="Enter article title" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-education-article-author">Author:</label>
+                <input type="text" id="edit-education-article-author" placeholder="Enter author name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-education-editor">Article Content:</label>
+                <div id="edit-education-editor"></div>
+            </div>
+            
+            <div class="editor-actions">
+                <button class="save-article-btn" onclick="updateEducationArticle(${article.article_id})">Update Article</button>
+                <button class="cancel-editor-btn" onclick="cancelEditEducationArticle()">Cancel</button>
+            </div>
+        </div>
+    `;
+    
+    educationContainer.appendChild(editorContainer);
+    
+    // Initialize Quill editor with custom toolbar
+    const quill = new Quill('#edit-education-editor', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                ['bold'],
+                [{ 'header': [3, false] }],
+                [{ 'list': 'bullet' }],
+                ['link'],
+                ['clean'] 
+            ]
+        },
+        placeholder: 'Write your article content here...'
+    });
+    
+    // Populate the form with article data
+    document.getElementById('edit-education-article-title').value = article.title;
+    document.getElementById('edit-education-article-author').value = article.author;
+    
+    // Convert HTML to Quill Delta and set content
+    quill.clipboard.dangerouslyPasteHTML(article.content);
+    
+    // Store quill instance globally for saving
+    window.editEducationArticleQuill = quill;
+    window.editingEducationArticleId = article.article_id;
+    window.editingEducationSectionId = article.section_id;
+}
+
+function cancelEditEducationArticle() {
+    // Remove the editor container
+    const editorContainer = document.getElementById('edit-education-article-editor-container');
+    if (editorContainer) {
+        editorContainer.remove();
+    }
+    
+    // Show the education sections again
+    const educationSections = document.querySelector('.education-sections');
+    educationSections.style.display = 'block';
+    
+    // Clean up the global quill instance
+    window.editEducationArticleQuill = null;
+    window.editingEducationArticleId = null;
+    window.editingEducationSectionId = null;
+}
+
+function updateEducationArticle(articleId) {
+    const title = document.getElementById('edit-education-article-title').value.trim();
+    const author = document.getElementById('edit-education-article-author').value.trim();
+    const rawContent = window.editEducationArticleQuill.root.innerHTML;
+    
+    // Clean up Quill-specific markup
+    const content = cleanQuillContent(rawContent);
+    
+    if (!title) {
+        alert('Please enter a title for the article');
+        return;
+    }
+    
+    if (!author) {
+        alert('Please enter an author for the article');
+        return;
+    }
+    
+    if (!content || content === '<p><br></p>') {
+        alert('Please enter content for the article');
+        return;
+    }
+    
+    // Send PUT request to server to update article
+    fetch(`/api/articles/${articleId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+            title: title,
+            content: content,
+            author: author
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Article updated successfully!');
+            // Cancel the edit mode and reload articles
+            cancelEditEducationArticle();
+            // Reload articles for both sections
+            loadEducationArticles(2, 'adult-articles-grid');
+            loadEducationArticles(1, 'youth-articles-grid');
+        } else {
+            alert('Error updating article: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error updating article:', error);
+        alert('Error updating article. Please try again.');
+    });
+}
+
+function deleteEducationArticle(articleId) {
+    closeEducationEditModal();
+    if (confirm('Are you sure you want to delete this article? This action cannot be undone.')) {
+        // Send DELETE request to server
+        fetch(`/api/articles/${articleId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Article deleted successfully!');
+                // Remove the article card from the UI
+                const articleCard = document.querySelector(`[data-article-id="${articleId}"]`);
+                if (articleCard) {
+                    articleCard.remove();
+                }
+                // Reload articles for both sections to update counts
+                loadEducationArticles(2, 'adult-articles-grid');
+                loadEducationArticles(1, 'youth-articles-grid');
+            } else {
+                alert('Error deleting article: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting article:', error);
+            alert('Error deleting article. Please try again.');
+        });
+    }
+}
+
+function createNewEducationArticle(sectionId) {
+    // Hide the education sections
+    const educationSections = document.querySelector('.education-sections');
+    educationSections.style.display = 'none';
+    
+    // Create the article editor container
+    const educationContainer = document.getElementById('education-management');
+    const editorContainer = document.createElement('div');
+    editorContainer.className = 'article-editor-container';
+    editorContainer.id = 'education-article-editor-container';
+    
+    const sectionName = sectionId === 2 ? 'Adult' : 'Youth';
+    
+    editorContainer.innerHTML = `
+        <div class="editor-header">
+            <h3>Create New ${sectionName} Education Article</h3>
+            <button class="cancel-editor-btn" onclick="cancelCreateEducationArticle()">Cancel</button>
+        </div>
+        
+        <div class="article-form">
+            <div class="form-group">
+                <label for="education-article-title">Article Title:</label>
+                <input type="text" id="education-article-title" placeholder="Enter article title" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="education-article-author">Author:</label>
+                <input type="text" id="education-article-author" placeholder="Enter author name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="education-editor">Article Content:</label>
+                <div id="education-editor"></div>
+            </div>
+            
+            <div class="editor-actions">
+                <button class="save-article-btn" onclick="saveEducationArticle(${sectionId})">Save Article</button>
+                <button class="cancel-editor-btn" onclick="cancelCreateEducationArticle()">Cancel</button>
+            </div>
+        </div>
+    `;
+    
+    educationContainer.appendChild(editorContainer);
+    
+    // Initialize Quill editor with custom toolbar
+    const quill = new Quill('#education-editor', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                ['bold'],
+                [{ 'header': [3, false] }],
+                [{ 'list': 'bullet' }],
+                ['link'],
+                ['clean'] 
+            ]
+        },
+        placeholder: 'Write your article content here...'
+    });
+    
+    // Store quill instance globally for saving
+    window.educationArticleQuill = quill;
+    window.currentEducationSectionId = sectionId;
+}
+
+function cancelCreateEducationArticle() {
+    // Remove the editor container
+    const editorContainer = document.getElementById('education-article-editor-container');
+    if (editorContainer) {
+        editorContainer.remove();
+    }
+    
+    // Show the education sections again
+    const educationSections = document.querySelector('.education-sections');
+    educationSections.style.display = 'block';
+    
+    // Clean up the global quill instance
+    window.educationArticleQuill = null;
+    window.currentEducationSectionId = null;
+}
+
+function saveEducationArticle(sectionId) {
+    const title = document.getElementById('education-article-title').value.trim();
+    const author = document.getElementById('education-article-author').value.trim();
+    const rawContent = window.educationArticleQuill.root.innerHTML;
+    
+    // Clean up Quill-specific markup
+    const content = cleanQuillContent(rawContent);
+    
+    if (!title) {
+        alert('Please enter a title for the article');
+        return;
+    }
+    
+    if (!author) {
+        alert('Please enter an author for the article');
+        return;
+    }
+    
+    if (!content || content === '<p><br></p>') {
+        alert('Please enter content for the article');
+        return;
+    }
+    
+    // Send POST request to server to save article
+    fetch('/api/articles', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+            section_id: sectionId,
+            title: title,
+            content: content,
+            author: author
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Article saved successfully!');
+            // Return to the articles list
+            cancelCreateEducationArticle();
+            // Reload the articles to show the new one
+            loadEducationArticles(2, 'adult-articles-grid');
+            loadEducationArticles(1, 'youth-articles-grid');
+        } else {
+            alert('Error saving article: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error saving article:', error);
+        alert('Error saving article. Please try again.');
+    });
 }
 
 function manageApparel() {
