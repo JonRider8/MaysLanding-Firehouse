@@ -11,8 +11,6 @@ const stripe = require('stripe')('sk_test_51S5vTURyw7xFhn7CPq9t3O5iHwNCxa7asDE9Q
 
 const PORT = process.env.PORT || 3001;
 
-// Stripe webhook endpoint secret (you'll get this from Stripe Dashboard)
-// For now, we'll leave it empty and add it later when you set up the webhook
 const STRIPE_WEBHOOK_SECRET = 'whsec_f7ec341d5d7d98c6ad90e033bc49ff1f06e7cb26b3ed950ad0d0afb1a4899f8c';
 
 // Basic middleware

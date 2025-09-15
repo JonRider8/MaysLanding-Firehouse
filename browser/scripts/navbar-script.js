@@ -70,13 +70,13 @@ function initializeMobileMenu() {
                 if (window.location.pathname.includes('about') && typeof showSectionFromDropdown === 'function') {
                     e.preventDefault(); // Prevent page navigation
                     
-                    const url = new URL(this.href);
+                    const url = new window.URL(this.getAttribute('href'), window.location.origin);
                     const section = url.searchParams.get('section');
                     
                     console.log(`Dropdown link clicked for section: ${section}`);
                     
                     if (section) {
-                        showSectionFromDropdown(section);
+                        window.showSectionFromDropdown(section);
                         // Update URL without page reload
                         window.history.pushState({}, '', this.href);
                         console.log(`Navigating to section: ${section}`);
@@ -136,11 +136,11 @@ function initializeDropdowns() {
                     if (window.location.pathname.includes('about') && typeof showSectionFromDropdown === 'function') {
                         e.preventDefault(); // Prevent page navigation
                         
-                        const url = new URL(this.href);
+                        const url = new window.URL(this.href);
                         const section = url.searchParams.get('section');
                         
                         if (section) {
-                            showSectionFromDropdown(section);
+                            window.showSectionFromDropdown(section);
                             // Update URL without page reload
                             window.history.pushState({}, '', this.href);
                             console.log(`Desktop dropdown navigation to section: ${section}`);
@@ -166,6 +166,13 @@ function handleWindowResize() {
 function isCurrentPage(pageName) {
     const currentPath = window.location.pathname;
     return currentPath.includes(pageName) || (pageName === 'main' && (currentPath === '/' || currentPath === '/api/' || currentPath === ''));
+}
+
+// Define a stub for showSectionFromDropdown if not already defined
+if (typeof window !== 'undefined' && typeof window.showSectionFromDropdown !== 'function') {
+    window.showSectionFromDropdown = function(section) {
+        console.warn('showSectionFromDropdown is not implemented. Section:', section);
+    };
 }
 
 // Export functions for use in other scripts if needed
