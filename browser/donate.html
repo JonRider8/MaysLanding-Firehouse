@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation - Mays Landing Fire Company</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts/navbar-script.js" defer></script>
+    <script src="scripts/donation-script.js" defer></script>
+    <script src="https://js.stripe.com/basil/stripe.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div id="logo"><a href="/"><img src="images/logo.jpg" alt="Mays Landing Firehouse Logo"></a></div>
+        <ul>
+            <li><a href="/">HOME</a></li>
+            <li class="dropdown">
+                <a href="/about">ABOUT</a>
+                <div class="dropdown-content">
+                    <a href="/about?section=company-info">Company Info</a>
+                    <a href="/about?section=apparatus">Apparatus</a>
+                    <a href="/about?section=history">Our History</a>
+                </div>
+            </li>
+            <li><a href="/events">EVENTS</a></li>
+            <li><a href="/apparel">APPAREL</a></li>
+            <li><a href="/education">EDUCATION</a></li>
+            <li><a href="/donation" class="current-page">DONATION</a></li>
+            <li><a href="/hall-rental">HALL RENTAL</a></li>
+            <li><a href="/join">JOIN</a></li>
+        </ul>
+        
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+    </nav>
+    
+    <!-- Mobile menu overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+        <ul>
+            <li><a href="/">HOME</a></li>
+            <li class="dropdown">
+                <a href="/about">ABOUT</a>
+                <div class="dropdown-content">
+                    <a href="/about?section=company-info">Company Info</a>
+                    <a href="/about?section=apparatus">Apparatus</a>
+                    <a href="/about?section=history">Our History</a>
+                </div>
+            </li>
+            <li><a href="/events">EVENTS</a></li>
+            <li><a href="/apparel">APPAREL</a></li>
+            <li><a href="/education">EDUCATION</a></li>
+            <li><a href="/donation" class="current-page">DONATION</a></li>
+            <li><a href="/hall-rental">HALL RENTAL</a></li>
+            <li><a href="/join">JOIN</a></li>
+        </ul>
+    </div>
+
+    <div class="content-container">
+        <div class="donation-content">
+            <h1>Support Your Community Fire Company</h1>
+            
+            <section class="donation-intro">
+                <p>The Mays Landing Fire Company is proud to serve our community as a paid fire department supported through local tax funding. While tax dollars cover essential operations and emergency response, additional donations play a vital role in strengthening our firehouse and community outreach.</p>
+                <br><p>Your generous contributions help us enhance our station, support local projects, and provide resources that go beyond the basics—ensuring we can continue to serve our neighbors with the highest level of care and dedication. Every donation, no matter the size, directly supports the growth, safety, and spirit of our community.</p>
+                <br><p>We are deeply grateful for your support.</p>
+            </section>
+
+            <div class="donation-options-container">
+                <section class="donation-methods">
+                    <h2>Ways to Donate</h2>
+                    
+                    <div class="donation-method">
+                        <h3>Online Donation</h3>
+                        <p>Make a secure donation using your credit card or bank account.</p>
+                        
+                        <!-- Quick amount selection buttons -->
+                        <div class="donation-amounts">
+                            <p><strong>Quick amounts:</strong></p>
+                            <button class="btn btn-secondary amount-btn" onclick="createCustomDonation(5)">$5</button>
+                            <button class="btn btn-secondary amount-btn" onclick="createCustomDonation(25)">$25</button>
+                            <button class="btn btn-secondary amount-btn" onclick="createCustomDonation(50)">$50</button>
+                            <button class="btn btn-secondary amount-btn" onclick="createCustomDonation(100)">$100</button>
+                            <button class="btn btn-secondary amount-btn" onclick="createCustomDonation(250)">$250</button>
+                        </div>
+                        
+                        <div class="article-divider"></div>
+                        
+                        <!-- Custom amount input -->
+                        <div class="custom-amount-section">
+                            <p><strong>Or enter a custom amount:</strong></p>
+                            <div class="custom-amount-input">
+                                <input type="number" id="customAmount" placeholder="Custom" min="1" max="10000" step="0.01">
+                                <button class="btn btn-primary" onclick="handleCustomAmount()">Update Amount</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Embedded Stripe Checkout will appear here -->
+                        <div id="checkout"></div>
+                    </div>
+
+                    
+                    <div class="donation-method">
+                        <h3>Mail a Check</h3>
+                        <p>Send a check or money order to:</p>
+                        <div class="mailing-address">
+                            <p><strong>Mays Landing Fire Company</strong></p>
+                            <p>6081 Reliance Avenue</p>
+                            <p>Mays Landing, NJ 08330</p>
+                        </div>
+                        <p><em>Please make checks payable to "Mays Landing Fire Company"</em></p>
+                    </div>
+                    
+                    <div class="donation-method">
+                        <h3>In-Person Donation</h3>
+                        <p>Visit our fire station any Tuesday evening around 7:00 PM during our regular meetings, or contact us to arrange a convenient time.</p>
+                    </div>
+
+                    <section class="why-donate">
+                        <h2>Why Your Donation Matters</h2>
+                        <div class="donation-reasons">
+                            <div class="reason-item">
+                                <h3>Emergency Equipment</h3>
+                                <p>Help us maintain and upgrade our life-saving equipment, including breathing apparatus, rescue tools, and medical supplies.</p>
+                            </div>
+                            <div class="reason-item">
+                                <h3>Fire Apparatus</h3>
+                                <p>Support the maintenance and eventual replacement of our fire trucks and emergency vehicles that respond to calls 24/7.</p>
+                            </div>
+                            <div class="reason-item">
+                                <h3>Training & Education</h3>
+                                <p>Fund ongoing training programs that keep our volunteers prepared and certified to handle any emergency situation.</p>
+                            </div>
+                            <div class="reason-item">
+                                <h3>Station Maintenance</h3>
+                                <p>Help maintain our fire station facilities that serve as the hub for emergency operations in our community.</p>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+                
+                <section class="tax-deductible">
+                    <h2>Tax Deductible Donations</h2>
+                    <p>The Mays Landing Fire Company is a 501(c)(3) nonprofit organization. All donations are tax-deductible to the extent allowed by law. We will provide a receipt for your donation for tax purposes.</p>
+                    <p><strong>Tax ID:</strong> [Tax ID Number - Please contact us for this information]</p>
+                </section>
+            </div>
+
+            <section class="contact-section">
+                <h2>Questions About Donations?</h2>
+                <div class="contact-info">
+                    <p>📧 <a href="mailto:donations@mayslandingfire.org">donations@mayslandingfire.org</a></p>
+                    <p>📞 <a href="tel:6096251628">609.625.1628</a></p>
+                    
+                    <div class="address">
+                        <p>Reliance Hose Co. #1</p>
+                        <p>6081 Reliance Avenue</p>
+                        <p>Mays Landing, NJ 08330</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="thank-you">
+                <h2>Thank You</h2>
+                <p>Every donation, no matter the size, makes a difference in our ability to serve and protect our community. Thank you for your generous support of the Mays Landing Fire Company!</p>
+            </section>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2025 Mays Landing Firehouse. All rights reserved.</p>
+    </footer>
+</body>
+</html>

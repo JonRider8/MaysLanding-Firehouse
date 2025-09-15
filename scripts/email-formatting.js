@@ -316,20 +316,6 @@ function formatCancellationCoordinatorEmail(firstName, lastName, email, reservat
     `;
 }
 
-module.exports = {
-    generateConfirmationCode,
-    formatEmailContent,
-    formatConfirmationEmail,
-    formatCancellationCustomerEmail,
-    formatCancellationCoordinatorEmail,
-    formatJoinApplicationEmail,
-    formatJoinConfirmationEmail,
-    formatDate,
-    formatTime,
-    calculateDuration,
-    timeToMinutes
-};
-
 // === Email Formatting For Join Application to Coordinator ===
 function formatJoinApplicationEmail(formData) {
     // Format the experience/certifications
@@ -465,3 +451,59 @@ function formatJoinConfirmationEmail(formData) {
         </div>
     `;
 }
+
+// === Email Formatting For Donation Receipt ===
+function formatDonationReceiptEmail(fullLegalName, amountTotal, systemDate) {
+    return `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+            <div style="background-color: #A63D40; color: white; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;">
+                <h1 style="margin: 0; font-family: 'Bebas Neue', Arial, sans-serif;">Thank You for Your Donation</h1>
+                <p style="margin: 10px 0 0 0;">Mays Landing Fire Department</p>
+            </div>
+            
+            <div style="padding: 20px; background-color: #f9f9f9;">
+                <p>Dear ${fullLegalName || 'Valued Supporter'},</p>
+                
+                <p>Thank you for your generous contribution of <strong>$${amountTotal}</strong> on <strong>${systemDate}</strong> to Mays Landing Fire Department.</p>
+                
+                <p>We gratefully acknowledge your support of our mission to protect and serve the community.</p>
+                
+                <div style="margin: 20px 0; padding: 15px; background-color: #FFF9E6; border: 1px solid #F49F0A; border-radius: 5px;">
+                    <h3 style="color: #A63D40; margin-top: 0;">Tax Deduction Information</h3>
+                    <p style="margin: 0 0 10px 0;">No goods or services were provided in exchange for this donation. This means your entire contribution is tax-deductible to the extent allowed by law.</p>
+                    <p style="margin: 0 0 10px 0;">Mays Landing Fire Department is a governmental entity and donations are deductible under Section 170 of the Internal Revenue Code.</p>
+                    <p style="margin: 0; font-weight: bold;">Please retain this letter for your records.</p>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <p>With gratitude,</p>
+                    <div style="margin-top: 15px;">
+                        <p style="margin: 0; font-weight: bold;">Fire Chief Lou DiMartine</p>
+                        <p style="margin: 0;">Mays Landing Fire Department</p>
+                        <p style="margin: 0;">6081 Reliance Ave, Mays Landing, NJ 08330</p>
+                        <p style="margin: 0;">(609) 625-1628</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; padding: 20px; color: #666; font-size: 12px;">
+                <p>This donation receipt was automatically generated from your online contribution.</p>
+            </div>
+        </div>
+    `;
+}
+
+module.exports = {
+    generateConfirmationCode,
+    formatEmailContent,
+    formatConfirmationEmail,
+    formatCancellationCustomerEmail,
+    formatCancellationCoordinatorEmail,
+    formatJoinApplicationEmail,
+    formatJoinConfirmationEmail,
+    formatDonationReceiptEmail,
+    formatDate,
+    formatTime,
+    calculateDuration,
+    timeToMinutes
+};

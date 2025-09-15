@@ -5,13 +5,112 @@ const cors = require('cors');
 const nodemailer = require('nodemailer');
 const path = require('path');
 const bcrypt = require('bcryptjs');
-const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, formatJoinApplicationEmail, formatJoinConfirmationEmail, generateConfirmationCode } = require('./email-formatting');
+const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, formatJoinApplicationEmail, formatJoinConfirmationEmail, formatDonationReceiptEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
+const stripe = require('stripe')('sk_test_51S5vTURyw7xFhn7CPq9t3O5iHwNCxa7asDE9QAKLyCFVABGidtiLfIdpCUf3wxIsubOp8vYsrS8O4uGRperOcmX000ZcgQ8eOt'); // Replace with your Stripe secret key
 
 const PORT = process.env.PORT || 3001;
 
+// Stripe webhook endpoint secret (you'll get this from Stripe Dashboard)
+// For now, we'll leave it empty and add it later when you set up the webhook
+const STRIPE_WEBHOOK_SECRET = 'whsec_f7ec341d5d7d98c6ad90e033bc49ff1f06e7cb26b3ed950ad0d0afb1a4899f8c';
+
 // Basic middleware
 app.use(cors());
+
+// IMPORTANT: Webhook endpoint must be BEFORE express.json() middleware
+// because Stripe webhooks need the raw body
+app.post('/webhook/stripe', express.raw({type: 'application/json'}), (req, res) => {
+    console.log('Webhook received from Stripe');
+    
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+        // If we have a webhook secret, verify the signature
+        if (STRIPE_WEBHOOK_SECRET) {
+            event = stripe.webhooks.constructEvent(req.body, sig, STRIPE_WEBHOOK_SECRET);
+        } else {
+            // For testing without webhook secret verification
+            event = JSON.parse(req.body.toString());
+            console.log('Webhook signature verification skipped (no secret configured)');
+        }
+    } catch (err) {
+        console.error('Webhook signature verification failed:', err.message);
+        return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    console.log('Event type:', event.type);
+    console.log('Event ID:', event.id);
+
+    // Handle the payment_intent.succeeded event
+    if (event.type === 'payment_intent.succeeded') {
+        handlePaymentSuccess(event.data.object);
+    }
+
+    res.json({received: true});
+});
+
+// Function to handle successful payments
+async function handlePaymentSuccess(paymentIntent) {
+    try {
+        console.log('=== PAYMENT SUCCESS HANDLER ===');
+        console.log('Payment Intent ID:', paymentIntent.id);
+        console.log('Amount:', paymentIntent.amount / 100); // Convert from cents
+        console.log('Customer ID:', paymentIntent.customer);
+
+        // Retrieve the checkout session associated with this payment intent
+        const sessions = await stripe.checkout.sessions.list({
+            payment_intent: paymentIntent.id,
+            limit: 1
+        });
+
+        if (sessions.data.length === 0) {
+            console.log('No checkout session found for payment intent:', paymentIntent.id);
+            return;
+        }
+
+        const session = sessions.data[0];
+        console.log('Found checkout session:', session.id);
+
+        // Get customer details and custom fields from the session
+        const fullSession = await stripe.checkout.sessions.retrieve(session.id, {
+            expand: ['customer']
+        });
+
+        console.log('Session details:', {
+            customer_email: fullSession.customer_details?.email,
+            custom_fields: fullSession.custom_fields
+        });
+
+        // Extract custom fields data
+        let fullLegalName = null;
+        if (fullSession.custom_fields && fullSession.custom_fields.length > 0) {
+            fullSession.custom_fields.forEach(field => {
+                if (field.key === 'full_legal_name') {
+                    fullLegalName = field.text?.value || null;
+                }
+            });
+        }
+
+        // Send donation receipt email
+        if (fullSession.customer_details?.email) {
+            await sendDonationReceipt({
+                email: fullSession.customer_details.email,
+                fullLegalName: fullLegalName,
+                billingAddress: fullSession.customer_details?.address,
+                amount: paymentIntent.amount / 100, // Convert from cents
+                sessionId: session.id,
+                paymentIntentId: paymentIntent.id
+            });
+        } else {
+            console.error('No customer email found in session');
+        }
+
+    } catch (error) {
+        console.error('Error handling payment success:', error);
+    }
+}
 
 // Session configuration
 app.use(session({
@@ -76,6 +175,69 @@ const transporter = nodemailer.createTransport({
         rejectUnauthorized: false 
     }
 });
+
+// Function to send donation receipt email
+async function sendDonationReceipt(donationData) {
+    try {
+        console.log('=== DONATION RECEIPT EMAIL FUNCTION ===');
+        console.log('Raw donation data received:', donationData);
+        
+        const { email, fullLegalName, amount, sessionId, paymentIntentId } = donationData;
+        
+        // Validate required data
+        if (!email) {
+            console.error('❌ Missing email address');
+            return;
+        }
+        if (!amount || amount <= 0) {
+            console.error('❌ Missing or invalid amount:', amount);
+            return;
+        }
+        
+        // Format the current date
+        const systemDate = new Date().toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        
+        // Format the amount to 2 decimal places
+        const formattedAmount = parseFloat(amount).toFixed(2);
+        
+        console.log('✅ Email data prepared:', {
+            email,
+            fullLegalName: fullLegalName || 'Not provided',
+            amount: formattedAmount,
+            systemDate,
+            sessionId,
+            paymentIntentId: paymentIntentId || 'N/A'
+        });
+        
+        // Generate the email content
+        console.log('📧 Generating email content...');
+        const emailContent = formatDonationReceiptEmail(fullLegalName, formattedAmount, systemDate);
+        console.log('📧 Email content generated, length:', emailContent.length, 'characters');
+        
+        // Send email to donor
+        console.log('📤 Attempting to send email via transporter...');
+        await transporter.sendMail({
+            from: "jonpriderbiz@gmail.com",
+            to: email,
+            subject: "Thank You for Your Donation to Mays Landing Fire Department",
+            html: emailContent
+        });
+        
+        console.log(`✅ SUCCESS: Donation receipt sent to ${email} for $${formattedAmount}`);
+        
+    } catch (error) {
+        console.error('❌ ERROR in sendDonationReceipt:', error);
+        console.error('Error details:', {
+            message: error.message,
+            stack: error.stack
+        });
+        // Don't throw error - we don't want to fail the donation process if email fails
+    }
+}
 
 const createMainRouter = require('./main-routes');
 
@@ -572,6 +734,193 @@ app.post('/admin-confirm-reservation', requireAuth, express.json(), async (req, 
         
     } catch (error) {
         console.error('Error confirming reservation:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// Test endpoint to manually trigger donation receipt email (for testing purposes)
+app.post('/test-donation-email', express.json(), async (req, res) => {
+    console.log('=== MANUAL EMAIL TEST ENDPOINT ===');
+    
+    try {
+        const { email, fullLegalName, amount } = req.body;
+        
+        // Use provided data or defaults for testing
+        const testData = {
+            email: email || 'test@example.com',
+            fullLegalName: fullLegalName || 'Test Donor',
+            amount: amount || 25.00,
+            sessionId: 'test_session_' + Date.now(),
+            paymentIntentId: 'pi_test_' + Date.now()
+        };
+        
+        console.log('Testing email with data:', testData);
+        
+        // Call the donation receipt function
+        await sendDonationReceipt(testData);
+        
+        res.json({ 
+            success: true, 
+            message: 'Test email sent successfully',
+            testData: testData
+        });
+        
+    } catch (error) {
+        console.error('Error in test email endpoint:', error);
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error sending test email',
+            error: error.message
+        });
+    }
+});
+
+// Test endpoint to simulate a webhook call (for testing purposes)
+app.post('/test-webhook', express.json(), async (req, res) => {
+    console.log('=== WEBHOOK TEST ENDPOINT ===');
+    
+    try {
+        // Simulate a payment_intent.succeeded event
+        const mockPaymentIntent = {
+            id: 'pi_test_' + Date.now(),
+            amount: 2500, // $25.00 in cents
+            customer: 'cus_test_' + Date.now()
+        };
+        
+        console.log('Testing webhook with mock payment intent:', mockPaymentIntent);
+        
+        // Call the payment success handler
+        await handlePaymentSuccess(mockPaymentIntent);
+        
+        res.json({ 
+            success: true, 
+            message: 'Webhook test completed',
+            paymentIntent: mockPaymentIntent
+        });
+        
+    } catch (error) {
+        console.error('Error in webhook test endpoint:', error);
+        res.status(500).json({ 
+            success: false, 
+            message: 'Error testing webhook',
+            error: error.message
+        });
+    }
+});
+
+// Stripe checkout endpoints for donations
+app.post('/create-checkout-session', async (req, res) => {
+    try {
+        const { amount } = req.body;
+        
+        // Validate amount (convert to cents for Stripe)
+        const amountInCents = amount ? Math.round(amount * 100) : 100; // Default to $0.00
+
+        const session = await stripe.checkout.sessions.create({
+            ui_mode: 'embedded', // This is for embedded checkout
+            submit_type: 'donate',
+            line_items: [
+                {
+                    price_data: {
+                        currency: 'usd',
+                        product_data: {
+                            name: 'Donation to Mays Landing Fire Company',
+                            description: 'Support your local fire company',
+                        },
+                        unit_amount: amountInCents,
+                    },
+                    quantity: 1,
+                },
+            ],
+            mode: 'payment',
+            // For embedded checkout, we use return_url for what happens AFTER the embedded flow completes
+            return_url: `${req.protocol}://${req.get('host')}/donation`,
+            // Custom text for the checkout (this is supported)
+            custom_text: {
+                submit: {
+                    message: 'A receipt will be emailed to you after your donation is processed.'
+                }
+            },
+            // Collect customer information
+            customer_creation: 'always',
+            billing_address_collection: 'required',
+            custom_fields: [
+                {
+                    key: 'full_legal_name',
+                    label: {
+                        type: 'custom',
+                        custom: 'Full Legal Name'
+                    },
+                    type: 'text',
+                    text: {
+                        minimum_length: 2,
+                        maximum_length: 100
+                    }
+                }
+            ]
+        });
+
+        res.json({ 
+            clientSecret: session.client_secret,
+            sessionId: session.id
+        });
+        
+    } catch (error) {
+        console.error('Error creating checkout session:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+app.get('/session-status', async (req, res) => {
+    try {
+        const session = await stripe.checkout.sessions.retrieve(req.query.session_id, {
+            expand: ['customer']
+        });
+
+        console.log('Retrieved session:', {
+            status: session.status,
+            customer_email: session.customer_details?.email,
+            custom_fields: session.custom_fields
+        });
+
+        // Extract custom fields data
+        const customFields = {};
+        if (session.custom_fields && session.custom_fields.length > 0) {
+            session.custom_fields.forEach(field => {
+                console.log('Processing custom field:', field);
+                if (field.key === 'full_legal_name') {
+                    customFields.full_legal_name = field.text?.value || null;
+                }
+                if (field.key === 'amount_total') {
+                    customFields.amount_total = field.text?.value || null;
+                }
+            });
+        }
+
+        const responseData = {
+            status: session.status,
+            customer_email: session.customer_details?.email || null,
+            full_legal_name: customFields.full_legal_name || null,
+            billing_address: session.customer_details?.address || null,
+            customer_name: session.customer_details?.name || null
+        };
+
+        // When status is 'complete', send the receipt email
+        if (session.status === 'complete') {
+            await sendDonationReceipt({
+                email: responseData.customer_email,
+                fullLegalName: responseData.full_legal_name,
+                billingAddress: responseData.billing_address,
+                amount: session.amount_total / 100, // Convert from cents
+                sessionId: session.id
+            });
+        }
+
+        console.log('Sending response:', responseData);
+        res.json(responseData);
+        
+    } catch (error) {
+        console.error('Error retrieving session status:', error);
         res.status(500).json({ success: false, message: 'Internal server error' });
     }
 });

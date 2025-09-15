@@ -105,6 +105,22 @@ function createRouter(requireAuth) {
         }
     });
 
+    // Route to serve donate.html
+    router.get('/donation', async (req, res) => {
+        try {
+            const donateHtmlPath = path.join(__dirname, '../browser/donate.html');
+
+            if (fs.existsSync(donateHtmlPath)) {
+                res.sendFile(donateHtmlPath);
+            } else {
+                res.status(404).send('donate.html not found');
+            }
+        } catch (error) {
+            console.error('Error serving donate.html:', error);
+            res.status(500).send('Server error');
+        }
+    });
+
     router.get('/admin/login', async (req, res) => {
         try {
             // If user is already authenticated, redirect to dashboard
