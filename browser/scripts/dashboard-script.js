@@ -1,3 +1,5 @@
+const Quill = require('quill');
+
 // Dashboard functionality
 document.addEventListener('DOMContentLoaded', function() {
     // Check if user is logged in (you might want to implement session management)
@@ -33,19 +35,27 @@ function handleLogout() {
     .then(data => {
         if (data.success) {
             // Clear any stored authentication data
-            localStorage.removeItem('adminUser');
-            sessionStorage.removeItem('adminUser');
+            if (typeof window !== 'undefined' && window.localStorage) {
+                window.localStorage.removeItem('adminUser');
+            }
+            if (typeof window !== 'undefined' && window.sessionStorage) {
+                window.sessionStorage.removeItem('adminUser');
+            }
             
             // Redirect to login page
             window.location.href = '/admin/login';
         } else {
             console.error('Logout failed:', data.message);
-            alert('Logout failed. Please try again.');
+            console.error('Logout failed. Please try again.');
         }
     })
     .catch(error => {
         console.error('Error during logout:', error);
-        alert('An error occurred during logout.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('An error occurred during logout.');
+        } else {
+            console.error('An error occurred during logout.');
+        }
     });
 }
 
@@ -75,7 +85,6 @@ function backToDashboard() {
     const dashboardCards = document.querySelector('.dashboard-cards');
     dashboardCards.style.display = 'grid';
 }
-
 
 
 // Dashboard card functions - reservation management implementation
@@ -145,11 +154,19 @@ function viewReservations() {
 
 async function pasteFromClipboard() {
     try {
-        const text = await navigator.clipboard.readText();
-        document.getElementById('confirmation-code').value = text.trim();
+        if (typeof window !== 'undefined' && typeof window.navigator !== 'undefined' && window.navigator.clipboard && typeof window.navigator.clipboard.readText === 'function') {
+            const text = await window.navigator.clipboard.readText();
+            document.getElementById('confirmation-code').value = text.trim();
+        } else {
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Clipboard API is not available in this environment. Please paste manually.');
+            } else {
+                console.error('Clipboard API is not available in this environment. Please paste manually.');
+            }
+        }
     } catch (err) {
         console.error('Failed to read clipboard contents: ', err);
-        alert('Unable to paste from clipboard. Please paste manually.');
+        window.alert('Unable to paste from clipboard. Please paste manually.');
     }
 }
 
@@ -157,7 +174,7 @@ async function confirmReservation() {
     const confirmationCode = document.getElementById('confirmation-code').value.trim();
     
     if (!confirmationCode) {
-        alert('Please enter a confirmation code');
+        window.alert('Please enter a confirmation code');
         return;
     }
     
@@ -174,17 +191,17 @@ async function confirmReservation() {
         const data = await response.json();
         
         if (data.success) {
-            alert('Reservation confirmed successfully!');
+            window.alert('Reservation confirmed successfully!');
             document.getElementById('confirmation-code').value = '';
             // Reload the reservation lists
             loadConfirmedReservations();
             loadPendingReservations();
         } else {
-            alert('Error confirming reservation: ' + data.message);
+            window.alert('Error confirming reservation: ' + data.message);
         }
     } catch (error) {
         console.error('Error confirming reservation:', error);
-        alert('Error confirming reservation. Please try again.');
+        window.alert('Error confirming reservation. Please try again.');
     }
 }
 
@@ -474,12 +491,16 @@ function openEditForm(articleId) {
         if (data.success) {
             showEditArticleForm(data.article);
         } else {
-            alert('Error loading article: ' + data.message);
+            window.alert('Error loading article: ' + data.message);
         }
     })
     .catch(error => {
         console.error('Error loading article:', error);
-        alert('Error loading article. Please try again.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Error loading article. Please try again.');
+        } else {
+            console.error('Error loading article. Please try again.');
+        }
     });
 }
 
@@ -586,17 +607,29 @@ function updateArticle(articleId) {
     const content = cleanQuillContent(rawContent);
     
     if (!title) {
-        alert('Please enter a title for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter a title for the article');
+        } else {
+            console.error('Please enter a title for the article');
+        }
         return;
     }
     
     if (!author) {
-        alert('Please enter an author for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter an author for the article');
+        } else {
+            console.error('Please enter an author for the article');
+        }
         return;
     }
     
     if (!content || content === '<p><br></p>') {
-        alert('Please enter content for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter content for the article');
+        } else {
+            console.error('Please enter content for the article');
+        }
         return;
     }
     
@@ -616,23 +649,35 @@ function updateArticle(articleId) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('Article updated successfully!');
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Article updated successfully!');
+            } else {
+                console.log('Article updated successfully!');
+            }
             // Cancel the edit mode and reload articles
             cancelEditArticle();
             loadHomeArticles();
         } else {
-            alert('Error updating article: ' + data.message);
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error updating article: ' + data.message);
+            } else {
+                console.error('Error updating article: ' + data.message);
+            }
         }
     })
     .catch(error => {
         console.error('Error updating article:', error);
-        alert('Error updating article. Please try again.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Error updating article. Please try again.');
+        } else {
+            console.error('Error updating article. Please try again.');
+        }
     });
 }
 
 function deleteArticle(articleId) {
     closeEditModal();
-    if (confirm('Are you sure you want to delete this article? This action cannot be undone.')) {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm('Are you sure you want to delete this article? This action cannot be undone.') : true) {
         // Send DELETE request to server
         fetch(`/api/articles/${articleId}`, {
             method: 'DELETE',
@@ -641,7 +686,11 @@ function deleteArticle(articleId) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Article deleted successfully!');
+                if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                    window.alert('Article deleted successfully!');
+                } else {
+                    console.log('Article deleted successfully!');
+                }
                 // Remove the article card from the UI
                 const articleCard = document.querySelector(`[data-article-id="${articleId}"]`);
                 if (articleCard) {
@@ -653,12 +702,20 @@ function deleteArticle(articleId) {
                     articlesGrid.innerHTML = '<div class="no-data">No articles found. Create your first article!</div>';
                 }
             } else {
-                alert('Error deleting article: ' + data.message);
+                if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                    window.alert('Error deleting article: ' + data.message);
+                } else {
+                    console.error('Error deleting article: ' + data.message);
+                }
             }
         })
         .catch(error => {
             console.error('Error deleting article:', error);
-            alert('Error deleting article. Please try again.');
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error deleting article. Please try again.');
+            } else {
+                console.error('Error deleting article. Please try again.');
+            }
         });
     }
 }
@@ -792,17 +849,29 @@ function saveArticle() {
     const content = cleanQuillContent(rawContent);
     
     if (!title) {
-        alert('Please enter a title for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter a title for the article');
+        } else {
+            console.error('Please enter a title for the article');
+        }
         return;
     }
     
     if (!author) {
-        alert('Please enter an author for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter an author for the article');
+        } else {
+            console.error('Please enter an author for the article');
+        }
         return;
     }
     
     if (!content || content === '<p><br></p>') {
-        alert('Please enter content for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter content for the article');
+        } else {
+            console.error('Please enter content for the article');
+        }
         return;
     }
     
@@ -823,18 +892,30 @@ function saveArticle() {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('Article saved successfully!');
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Article saved successfully!');
+            } else {
+                console.log('Article saved successfully!');
+            }
             // Return to the articles list
             cancelCreateArticle();
             // Reload the articles to show the new one
             loadHomeArticles();
         } else {
-            alert('Error saving article: ' + data.message);
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error saving article: ' + data.message);
+            } else {
+                console.error('Error saving article: ' + data.message);
+            }
         }
     })
     .catch(error => {
         console.error('Error saving article:', error);
-        alert('Error saving article. Please try again.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Error saving article. Please try again.');
+        } else {
+            console.error('Error saving article. Please try again.');
+        }
     });
 }
 
@@ -1010,12 +1091,20 @@ function openEducationEditForm(articleId) {
         if (data.success) {
             showEducationEditArticleForm(data.article);
         } else {
-            alert('Error loading article: ' + data.message);
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error loading article: ' + data.message);
+            } else {
+                console.error('Error loading article: ' + data.message);
+            }
         }
     })
     .catch(error => {
         console.error('Error loading article:', error);
-        alert('Error loading article. Please try again.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Error loading article. Please try again.');
+        } else {
+            console.error('Error loading article. Please try again.');
+        }
     });
 }
 
@@ -1117,17 +1206,29 @@ function updateEducationArticle(articleId) {
     const content = cleanQuillContent(rawContent);
     
     if (!title) {
-        alert('Please enter a title for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter a title for the article');
+        } else {
+            console.error('Please enter a title for the article');
+        }
         return;
     }
     
     if (!author) {
-        alert('Please enter an author for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter an author for the article');
+        } else {
+            console.error('Please enter an author for the article');
+        }
         return;
     }
     
     if (!content || content === '<p><br></p>') {
-        alert('Please enter content for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter content for the article');
+        } else {
+            console.error('Please enter content for the article');
+        }
         return;
     }
     
@@ -1147,25 +1248,37 @@ function updateEducationArticle(articleId) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('Article updated successfully!');
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Article updated successfully!');
+            } else {
+                console.log('Article updated successfully!');
+            }
             // Cancel the edit mode and reload articles
             cancelEditEducationArticle();
             // Reload articles for both sections
             loadEducationArticles(2, 'adult-articles-grid');
             loadEducationArticles(1, 'youth-articles-grid');
         } else {
-            alert('Error updating article: ' + data.message);
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error updating article: ' + data.message);
+            } else {
+                console.error('Error updating article: ' + data.message);
+            }
         }
     })
     .catch(error => {
         console.error('Error updating article:', error);
-        alert('Error updating article. Please try again.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Error updating article. Please try again.');
+        } else {
+            console.error('Error updating article. Please try again.');
+        }
     });
 }
 
 function deleteEducationArticle(articleId) {
     closeEducationEditModal();
-    if (confirm('Are you sure you want to delete this article? This action cannot be undone.')) {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm('Are you sure you want to delete this article? This action cannot be undone.') : true) {
         // Send DELETE request to server
         fetch(`/api/articles/${articleId}`, {
             method: 'DELETE',
@@ -1174,7 +1287,11 @@ function deleteEducationArticle(articleId) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                alert('Article deleted successfully!');
+                if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                    window.alert('Article deleted successfully!');
+                } else {
+                    console.log('Article deleted successfully!');
+                }
                 // Remove the article card from the UI
                 const articleCard = document.querySelector(`[data-article-id="${articleId}"]`);
                 if (articleCard) {
@@ -1184,12 +1301,20 @@ function deleteEducationArticle(articleId) {
                 loadEducationArticles(2, 'adult-articles-grid');
                 loadEducationArticles(1, 'youth-articles-grid');
             } else {
-                alert('Error deleting article: ' + data.message);
+                if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                    window.alert('Error deleting article: ' + data.message);
+                } else {
+                    console.error('Error deleting article: ' + data.message);
+                }
             }
         })
         .catch(error => {
             console.error('Error deleting article:', error);
-            alert('Error deleting article. Please try again.');
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error deleting article. Please try again.');
+            } else {
+                console.error('Error deleting article. Please try again.');
+            }
         });
     }
 }
@@ -1283,17 +1408,29 @@ function saveEducationArticle(sectionId) {
     const content = cleanQuillContent(rawContent);
     
     if (!title) {
-        alert('Please enter a title for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter a title for the article');
+        } else {
+            console.error('Please enter a title for the article');
+        }
         return;
     }
     
     if (!author) {
-        alert('Please enter an author for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter an author for the article');
+        } else {
+            console.error('Please enter an author for the article');
+        }
         return;
     }
     
     if (!content || content === '<p><br></p>') {
-        alert('Please enter content for the article');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Please enter content for the article');
+        } else {
+            console.error('Please enter content for the article');
+        }
         return;
     }
     
@@ -1314,23 +1451,39 @@ function saveEducationArticle(sectionId) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('Article saved successfully!');
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Article saved successfully!');
+            } else {
+                console.log('Article saved successfully!');
+            }
             // Return to the articles list
             cancelCreateEducationArticle();
             // Reload the articles to show the new one
             loadEducationArticles(2, 'adult-articles-grid');
             loadEducationArticles(1, 'youth-articles-grid');
         } else {
-            alert('Error saving article: ' + data.message);
+            if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                window.alert('Error saving article: ' + data.message);
+            } else {
+                console.error('Error saving article: ' + data.message);
+            }
         }
     })
     .catch(error => {
         console.error('Error saving article:', error);
-        alert('Error saving article. Please try again.');
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+            window.alert('Error saving article. Please try again.');
+        } else {
+            console.error('Error saving article. Please try again.');
+        }
     });
 }
 
 function manageApparel() {
-    alert('Apparel Management feature coming soon!');
+    if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+        window.alert('Apparel Management feature coming soon!');
+    } else {
+        console.log('Apparel Management feature coming soon!');
+    }
     // TODO: Implement apparel management
 }

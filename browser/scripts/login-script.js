@@ -36,7 +36,7 @@ async function handleLoginSubmit(event) {
             if (data.success) {
                 showLoginMessage('Login successful! Redirecting...', 'success');
                 // Redirect to admin dashboard
-                setTimeout(() => {
+                window.setTimeout(() => {
                     window.location.href = '/admin/dashboard';
                 }, 1500);
             } else {
@@ -69,7 +69,7 @@ function showLoginMessage(message, type) {
             
     // Auto-remove after 5 seconds for non-loading messages
     if (type !== 'loading') {
-        setTimeout(() => {
+        window.setTimeout(() => {
             if (messageDiv.parentNode) {
                 messageDiv.remove();
             }

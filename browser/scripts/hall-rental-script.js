@@ -79,6 +79,7 @@ function showSlide(slideIndex, carouselId) {
 }
 
 // Auto-advance carousel
+/* global setInterval */
 function startAutoSlide(carouselId, interval = 5000) {
     //console.log(`Starting auto-slide for carousel: ${carouselId} every ${interval}ms`);
     setInterval(() => {
@@ -97,6 +98,7 @@ function initializeForm() {
     }
 }
 
+/* global setTimeout */
 function setupDateRestrictions() {
     const dateInput = document.getElementById('date');
     if (dateInput) {
@@ -152,7 +154,7 @@ async function handleFormSubmit(event) {
     if (!validateForm()) {
         return; // Stop submission if validation fails
     }
-    
+
     const formData = new FormData(event.target);
     const formObject = {};
     
@@ -500,11 +502,19 @@ function clearReservationsDisplay() {
 function debounce(func, wait) {
     let timeout;
     return function executedFunction(...args) {
+        if (typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+            window.clearTimeout(timeout);
+        } else if (typeof clearTimeout === 'function') {
+            window.clearTimeout(timeout);
+        }
         const later = () => {
-            clearTimeout(timeout);
+            if (typeof window !== 'undefined' && typeof window.clearTimeout === 'function') {
+                window.clearTimeout(timeout);
+            } else if (typeof clearTimeout === 'function') {
+                window.clearTimeout(timeout);
+            }
             func(...args);
         };
-        clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
 }
@@ -515,6 +525,11 @@ function setupCancellationFormSubmission() {
     if (cancellationForm) {
         cancellationForm.addEventListener('submit', handleCancellationSubmit);
     }
+}
+
+// If running in Node.js, require FormData polyfill
+if (typeof window === 'undefined' && typeof FormData === 'undefined') {
+    global.FormData = require('form-data');
 }
 
 async function handleCancellationSubmit(event) {

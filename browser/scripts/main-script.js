@@ -96,10 +96,10 @@ function startAutoSlide() {
         const carouselData = carousels[carouselId];
         
         if (carouselData.autoSlideInterval) {
-            clearInterval(carouselData.autoSlideInterval);
+            window.clearInterval(carouselData.autoSlideInterval);
         }
         
-        carouselData.autoSlideInterval = setInterval(() => {
+        carouselData.autoSlideInterval = window.setInterval(() => {
             changeSlide(1, false, carouselId);
         }, 5000);
         carouselData.isAutoSliding = true;
@@ -117,13 +117,13 @@ function pauseAutoSlide(carouselId) {
     const carouselData = carousels[carouselId];
     
     if (carouselData && carouselData.autoSlideInterval) {
-        clearInterval(carouselData.autoSlideInterval);
+        window.clearInterval(carouselData.autoSlideInterval);
         carouselData.isAutoSliding = false;
         
         // Resume auto-slide after 10 seconds
-        setTimeout(() => {
+        window.setTimeout(() => {
             if (!carouselData.isAutoSliding) {
-                carouselData.autoSlideInterval = setInterval(() => {
+                carouselData.autoSlideInterval = window.setInterval(() => {
                     changeSlide(1, false, carouselId);
                 }, 5000);
                 carouselData.isAutoSliding = true;
@@ -220,7 +220,7 @@ function closeCarouselLightbox() {
         document.body.style.overflow = ''; // Restore scrolling
         
         // Remove modal after animation
-        setTimeout(() => {
+        window.setTimeout(() => {
             if (modal.parentNode) {
                 modal.parentNode.removeChild(modal);
             }
@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         // Start auto-slide for all carousels
-        setTimeout(() => {
+        window.setTimeout(() => {
             //console.log('Starting auto-slide after delay...');
             startAutoSlide();
         }, 1000);

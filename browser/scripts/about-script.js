@@ -1,7 +1,25 @@
 let hotspots, currentHotSpot, apparatusItems, currentApparatus, aboutSectionButtons, yearButtons;
 
 // Initialize hotspots and currentHotSpot on DOMContentLoaded
-document.addEventListener("DOMContentLoaded", function() {
+// Polyfill for URLSearchParams if not available
+if (typeof window.URLSearchParams === 'undefined') {
+    window.URLSearchParams = function(search) {
+        if (!(this instanceof window.URLSearchParams)) {
+            return new window.URLSearchParams(search);
+        }
+        const params = {};
+        search = typeof search === 'string' ? search : '';
+        search.replace(/^\?/, '').split('&').forEach(function(pair) {
+            if (pair) {
+                var parts = pair.split('=');
+                params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1] || '');
+            }
+        });
+        this.get = function(key) { return params[key]; };
+    };
+}
+
+document.addEventListener('DOMContentLoaded', function() {
     //console.log("Main DOMContentLoaded event fired");
     
     // Check for URL parameters to determine which section to show
@@ -30,9 +48,9 @@ document.addEventListener("DOMContentLoaded", function() {
     */
     
     // Initialize apparatus items
-    apparatusItems = document.querySelectorAll(".apparatus-item");
+    apparatusItems = document.querySelectorAll('.apparatus-item');
     apparatusItems.forEach(item => {
-        item.addEventListener("click", function() {
+        item.addEventListener('click', function() {
             const id = this.id;
             changeApparatusItem(id);
         });
@@ -40,16 +58,16 @@ document.addEventListener("DOMContentLoaded", function() {
     
     // Initialize the first apparatus item as the current one
     if (apparatusItems.length > 0) {
-        currentApparatus = document.querySelector(".current-apparatus");
+        currentApparatus = document.querySelector('.current-apparatus');
         if (currentApparatus) {
             //console.log(`Current apparatus initialized: ${currentApparatus.id}`); // Debug log
         }
     }
     
     // Initialize year timeline buttons
-    yearButtons = document.querySelectorAll(".years li");
+    yearButtons = document.querySelectorAll('.years li');
     yearButtons.forEach(button => {
-        button.addEventListener("click", function() {
+        button.addEventListener('click', function() {
             const yearId = this.id;
             changeActiveYear(yearId);
         });
@@ -120,17 +138,17 @@ function initializePageNavigation() {
 // === SECTION CHANGE FUNCTIONS ===
 
 function changeToAdjacentSection(direction) {
-    const currentInfo = document.querySelector(".current-info");
-    const apparatus = document.querySelector(".apparatus");
-    const history = document.querySelector(".history");
-    
+    const currentInfo = document.querySelector('.current-info');
+    const apparatus = document.querySelector('.apparatus');
+    const history = document.querySelector('.history');
+
     const sectionsArr = [currentInfo, apparatus, history];
     const sectionNames = ['company-info', 'apparatus', 'history'];
     
     // Find the currently visible section
     let currentSectionIndex = -1;
     for (let i = 0; i < sectionsArr.length; i++) {
-        if (sectionsArr[i] && sectionsArr[i].style.display === "block") {
+        if (sectionsArr[i] && sectionsArr[i].style.display === 'block') {
             currentSectionIndex = i;
             break;
         }
@@ -160,11 +178,11 @@ function changeToAdjacentSection(direction) {
 // Function to show section based on dropdown selection
 function showSectionFromDropdown(sectionName) {
     //console.log(`showSectionFromDropdown called with: ${sectionName}`);
-    
-    const currentInfo = document.querySelector(".current-info");
-    const apparatus = document.querySelector(".apparatus");
-    const history = document.querySelector(".history");
-    
+
+    const currentInfo = document.querySelector('.current-info');
+    const apparatus = document.querySelector('.apparatus');
+    const history = document.querySelector('.history');
+
     /*
     console.log("Element selection results:", {
         currentInfo: !!currentInfo,
@@ -175,42 +193,42 @@ function showSectionFromDropdown(sectionName) {
     
     // Hide all sections first
     if (currentInfo) {
-        currentInfo.style.display = "none";
+        currentInfo.style.display = 'none';
         //console.log("Hidden current-info");
     }
     if (apparatus) {
-        apparatus.style.display = "none";
+        apparatus.style.display = 'none';
         //console.log("Hidden apparatus");
     }
     if (history) {
-        history.style.display = "none";
+        history.style.display = 'none';
         //console.log("Hidden history");
     }
     
     // Show the selected section
     switch (sectionName) {
-        case "company-info":
+        case 'company-info':
             if (currentInfo) {
-                currentInfo.style.display = "block";
+                currentInfo.style.display = 'block';
                 //console.log("Showing current-info");
             }
             break;
-        case "apparatus":
+        case 'apparatus':
             if (apparatus) {
-                apparatus.style.display = "block";
+                apparatus.style.display = 'block';
                 //console.log("Showing apparatus");
             }
             break;
-        case "history":
+        case 'history':
             if (history) {
-                history.style.display = "block";
+                history.style.display = 'block';
                 //console.log("Showing history");
             }
             break;
         default:
             // Default to company info
             if (currentInfo) {
-                currentInfo.style.display = "block";
+                currentInfo.style.display = 'block';
                 //console.log("Showing default current-info");
             }
             break;
@@ -222,24 +240,24 @@ function showSectionFromDropdown(sectionName) {
 
 // Function to update navigation button text based on current section
 function updateNavigationButtonText() {
-    const prevButton = document.querySelector(".prev-page");
-    const nextButton = document.querySelector(".next-page");
-    
+    const prevButton = document.querySelector('.prev-page');
+    const nextButton = document.querySelector('.next-page');
+
     if (!prevButton || !nextButton) return;
-    
-    const currentInfo = document.querySelector(".current-info");
-    const apparatus = document.querySelector(".apparatus");
-    const history = document.querySelector(".history");
+
+    const currentInfo = document.querySelector('.current-info');
+    const apparatus = document.querySelector('.apparatus');
+    const history = document.querySelector('.history');
     
     const sectionNames = ['Company Info', 'Apparatus', 'History'];
     let currentSectionIndex = -1;
     
     // Determine current section
-    if (currentInfo && currentInfo.style.display === "block") {
+    if (currentInfo && currentInfo.style.display === 'block') {
         currentSectionIndex = 0;
-    } else if (apparatus && apparatus.style.display === "block") {
+    } else if (apparatus && apparatus.style.display === 'block') {
         currentSectionIndex = 1;
-    } else if (history && history.style.display === "block") {
+    } else if (history && history.style.display === 'block') {
         currentSectionIndex = 2;
     }
     
@@ -327,11 +345,11 @@ handleSectionNavigation();
 // Function to change the current apparatus item
 function changeApparatusItem(itemId) {
     if (currentApparatus) {
-        currentApparatus.classList.remove("current-apparatus");
+        currentApparatus.classList.remove('current-apparatus');
     }
     currentApparatus = document.getElementById(itemId);
     if (currentApparatus) {
-        currentApparatus.classList.add("current-apparatus");
+        currentApparatus.classList.add('current-apparatus');
     }
     //console.log(`Current apparatus changed to: ${itemId}`); // Debug log
     updateContentForApparatus(itemId);
@@ -340,17 +358,17 @@ function changeApparatusItem(itemId) {
 // Function to update content based on the current apparatus item
 function updateContentForApparatus(itemId) {
     //console.log(`Updating content for apparatus item: ${itemId}`); // Debug log
-    const ladder = document.querySelector("#ladder-18-15-info");
-    const engine = document.querySelector("#engine-18-12-info");
-    const squad = document.querySelector("#squad-18-16-info");
-    const tanker = document.querySelector("#tanker-18-19-info");
-    const cascade = document.querySelector("#cascade-18-17-info");
-    const car1 = document.querySelector("#car-18-10-info");
-    const car2 = document.querySelector("#car-18-11-info");
-    const tbd = document.querySelector("#truck-tbd-info");
+    const ladder = document.querySelector('#ladder-18-15-info');
+    const engine = document.querySelector('#engine-18-12-info');
+    const squad = document.querySelector('#squad-18-16-info');
+    const tanker = document.querySelector('#tanker-18-19-info');
+    const cascade = document.querySelector('#cascade-18-17-info');
+    const car1 = document.querySelector('#car-18-10-info');
+    const car2 = document.querySelector('#car-18-11-info');
+    const tbd = document.querySelector('#truck-tbd-info');
 
-    const apparatusInfo = document.querySelector(".apparatus-info");
-    apparatusInfo.style.display = "block";
+    const apparatusInfo = document.querySelector('.apparatus-info');
+    apparatusInfo.style.display = 'block';
 
     const infoArr = [ladder, engine, squad, tanker, cascade, car1, car2, tbd];
     
@@ -368,65 +386,65 @@ function updateContentForApparatus(itemId) {
         case 'ladder-18-15':
             //console.log("Showing ladder");
             if (ladder) {
-                ladder.style.display = "block";
+                ladder.style.display = 'block';
             } else {
-                console.log("Ladder element not found!");
+                console.log('Ladder element not found!');
             }
             break;
-        case "engine-18-12":
+        case 'engine-18-12':
             //console.log("Showing engine");
             if (engine) {
-                engine.style.display = "block";
+                engine.style.display = 'block';
             } else {
-                console.log("Engine element not found!");
+                console.log('Engine element not found!');
             }
             break;
-        case "squad-18-16":
+        case 'squad-18-16':
             //console.log("Showing squad");
             if (squad) {
-                squad.style.display = "block";
+                squad.style.display = 'block';
             } else {
-                console.log("Squad element not found!");
+                console.log('Squad element not found!');
             }
             break;
-        case "tanker-18-19":
+        case 'tanker-18-19':
             //console.log("Showing tanker");
             if (tanker) {
-                tanker.style.display = "block";
+                tanker.style.display = 'block';
             } else {
-                console.log("Tanker element not found!");
+                console.log('Tanker element not found!');
             }
             break;
-        case "cascade-18-17":
+        case 'cascade-18-17':
             //console.log("Showing cascade");
             if (cascade) {
-                cascade.style.display = "block";
+                cascade.style.display = 'block';
             } else {
-                console.log("Cascade element not found!");
+                console.log('Cascade element not found!');
             }
             break;
-        case "car-18-10":
+        case 'car-18-10':
             //console.log("Showing car1");
             if (car1) {
-                car1.style.display = "block";
+                car1.style.display = 'block';
             } else {
-                console.log("Car1 element not found!");
+                console.log('Car1 element not found!');
             }
             break;
-        case "car-18-11":
+        case 'car-18-11':
             //console.log("Showing car2");
             if (car2) {
-                car2.style.display = "block";
+                car2.style.display = 'block';
             } else {
-                console.log("Car2 element not found!");
+                console.log('Car2 element not found!');
             }
             break;
-        case "truck-tbd":
+        case 'truck-tbd':
             //console.log("Showing tbd");
             if (tbd) {
-                tbd.style.display = "block";
+                tbd.style.display = 'block';
             } else {
-                console.log("TBD element not found!");
+                console.log('TBD element not found!');
             }
             break;
         default:
@@ -450,8 +468,8 @@ function initializeLightbox() {
             openLightbox(this);
         });
     });
-    
-    console.log("Lightbox functionality initialized");
+
+    //console.log('Lightbox functionality initialized');
 }
 
 function openLightbox(clickedImage) {
@@ -555,33 +573,33 @@ function closeLightbox() {
 // Function to initialize the history timeline with 1890s as default
 function initializeHistoryTimeline() {
     // Hide all year details first
-    const allYearDetails = document.querySelectorAll(".year-details");
+    const allYearDetails = document.querySelectorAll('.year-details');
     allYearDetails.forEach(detail => {
-        detail.style.display = "none";
-        detail.classList.remove("active");
+        detail.style.display = 'none';
+        detail.classList.remove('active');
     });    
     
     // Remove active class from all year buttons
-    const allYearButtons = document.querySelectorAll(".years li");
+    const allYearButtons = document.querySelectorAll('.years li');
     allYearButtons.forEach(button => {
-        button.classList.remove("active");
-    });    
-    
+        button.classList.remove('active');
+    });
+
     // Show 1890s by default
-    const year1890sButton = document.querySelector("#year-1890s");
+    const year1890sButton = document.querySelector('#year-1890s');
     const year1890sDetails = document.querySelector('.year-details[id="year-1890s"]');
     
     if (year1890sButton) {
-        year1890sButton.classList.add("active");
-    }    
+        year1890sButton.classList.add('active');
+    }
     
     if (year1890sDetails) {
-        year1890sDetails.style.display = "block";
-        year1890sDetails.classList.add("active");
-    }    
-    
-    console.log("History timeline initialized with 1890s as default");
-}    
+        year1890sDetails.style.display = 'block';
+        year1890sDetails.classList.add('active');
+    }
+
+    //console.log('History timeline initialized with 1890s as default');
+}
 
 // History timeline functionality - removed duplicate event listeners
 // Event listeners are already set up in the DOMContentLoaded handler above
@@ -589,29 +607,29 @@ function initializeHistoryTimeline() {
 // Function to change the active year in the timeline
 function changeActiveYear(yearId) {
     // Remove active class from all year buttons
-    const allYearButtons = document.querySelectorAll(".years li");
+    const allYearButtons = document.querySelectorAll('.years li');
     allYearButtons.forEach(button => {
-        button.classList.remove("active");
+        button.classList.remove('active');
     });    
     
     // Hide all year details
-    const allYearDetails = document.querySelectorAll(".year-details");
+    const allYearDetails = document.querySelectorAll('.year-details');
     allYearDetails.forEach(detail => {
-        detail.style.display = "none";
-        detail.classList.remove("active");
-    });    
-    
+        detail.style.display = 'none';
+        detail.classList.remove('active');
+    });
+
     // Add active class to clicked year button
     const clickedButton = document.querySelector(`#${yearId}`);
     if (clickedButton) {
-        clickedButton.classList.add("active");
+        clickedButton.classList.add('active');
     }    
     
     // Show corresponding year details (find by matching ID)
     const yearDetails = document.querySelector(`.year-details[id="${yearId}"]`);
     if (yearDetails) {
-        yearDetails.style.display = "block";
-        yearDetails.classList.add("active");
+        yearDetails.style.display = 'block';
+        yearDetails.classList.add('active');
         console.log(`Showing details for: ${yearId}`);
     } else {
         console.log(`No details found for: ${yearId}`);
@@ -688,6 +706,6 @@ function initializeYearsDragScroll() {
         e.preventDefault();
     });    
     
-    console.log("Years drag scroll functionality initialized");
+    //console.log('Years drag scroll functionality initialized');
 }    
 
