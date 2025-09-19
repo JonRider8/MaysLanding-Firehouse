@@ -1,3 +1,4 @@
+const fs = require('fs');
 const express = require('express');
 const session = require('express-session');
 const app = express();
@@ -7,7 +8,9 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, formatJoinApplicationEmail, formatJoinConfirmationEmail, formatDonationReceiptEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
-const stripe = require('stripe')('sk_test_51S5vTURyw7xFhn7CPq9t3O5iHwNCxa7asDE9QAKLyCFVABGidtiLfIdpCUf3wxIsubOp8vYsrS8O4uGRperOcmX000ZcgQ8eOt'); // Replace with your Stripe secret key
+const stripe = require('stripe')('sk_test_51S5vTURyw7xFhn7CPq9t3O5iHwNCxa7asDE9QAKLyCFVABGidtiLfIdpCUf3wxIsubOp8vYsrS8O4uGRperOcmX000ZcgQ8eOt');
+const multer = require('multer');
+const upload = getCarouselImageUpload();
 
 const PORT = process.env.PORT || 3001;
 
@@ -162,12 +165,12 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Email transporter configuration for hall rental forms
 const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
+    host: 'smtp.gmail.com',
     port: 587,
     secure: false,
     auth: {
-        user: "jonpriderbiz@gmail.com",
-        pass: "zvzacybisirerque"
+        user: 'jonpriderbiz@gmail.com',
+        pass: 'zvzacybisirerque'
     },
     tls: { 
         rejectUnauthorized: false 
@@ -219,9 +222,9 @@ async function sendDonationReceipt(donationData) {
         // Send email to donor
         console.log('📤 Attempting to send email via transporter...');
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
+            from: 'jonpriderbiz@gmail.com',
             to: email,
-            subject: "Thank You for Your Donation to Mays Landing Fire Department",
+            subject: 'Thank You for Your Donation to Mays Landing Fire Department',
             html: emailContent
         });
         
@@ -344,18 +347,18 @@ app.post('/submit-rental-form', express.json(), async (req, res) => {
         
         // Send email to hall rental coordinator
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
-            to: "jonpriderbiz@gmail.com", // Main recipient
-            cc: "mousii666@gmail.com", // Copy to your email
+            from: 'jonpriderbiz@gmail.com',
+            to: 'jonpriderbiz@gmail.com', // Main recipient
+            cc: 'mousii666@gmail.com', // Copy to your email
             subject: `Hall Rental Request - ${firstName} ${lastName} (${confirmationCode})`,
             html: emailContent
         });
         
         // Send confirmation email to the requester
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
+            from: 'jonpriderbiz@gmail.com',
             to: formData.email,
-            subject: "Mays Landing Fire Company - Hall Rental Request Received",
+            subject: 'Mays Landing Fire Company - Hall Rental Request Received',
             html: formatConfirmationEmail(formData)
         });
         
@@ -389,18 +392,18 @@ app.post('/submit-join-application', express.json(), async (req, res) => {
         
         // Send email to recruitment coordinator (same as hall coordinator)
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
-            to: "jonpriderbiz@gmail.com", // Main recipient (hall coordinator email)
-            cc: "mousii666@gmail.com", // Copy to your email
+            from: 'jonpriderbiz@gmail.com',
+            to: 'jonpriderbiz@gmail.com', // Main recipient (hall coordinator email)
+            cc: 'mousii666@gmail.com', // Copy to your email
             subject: `New Volunteer Application - ${formData.firstName} ${formData.lastName}`,
             html: emailContent
         });
         
         // Send confirmation email to the applicant
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
+            from: 'jonpriderbiz@gmail.com',
             to: formData.email,
-            subject: "Mays Landing Fire Company - Volunteer Application Received",
+            subject: 'Mays Landing Fire Company - Volunteer Application Received',
             html: formatJoinConfirmationEmail(formData)
         });
         
@@ -496,17 +499,17 @@ app.post('/submit-cancellation-form', express.json(), async (req, res) => {
         
         // Send email to customer
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
+            from: 'jonpriderbiz@gmail.com',
             to: cancelEmail,
-            subject: "Mays Landing Fire Company - Reservation Cancellation Confirmation",
+            subject: 'Mays Landing Fire Company - Reservation Cancellation Confirmation',
             html: customerEmail
         });
         
         // Send email to coordinator
         await transporter.sendMail({
-            from: "jonpriderbiz@gmail.com",
-            to: "jonpriderbiz@gmail.com", // Main recipient
-            cc: "mousii666@gmail.com", // Copy to your email
+            from: 'jonpriderbiz@gmail.com',
+            to: 'jonpriderbiz@gmail.com', // Main recipient
+            cc: 'mousii666@gmail.com', // Copy to your email
             subject: `Hall Rental Cancellation - ${firstName} ${lastName} (${reservations.length} reservation${reservations.length > 1 ? 's' : ''})`,
             html: coordinatorEmail
         });
@@ -998,6 +1001,99 @@ app.get('/api/articles/:sectionId', async (req, res) => {
     } catch (error) {
         console.error('Error fetching articles:', error);
         res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+// API endpoint to fetch homepage carousel items
+app.get('/api/homepage-carousel', async (req, res) => {
+    try {
+        const result = await client.query(
+            'SELECT id, image_url, alt_text, description FROM homepage_carousel WHERE is_active = TRUE ORDER BY id ASC'
+        );
+        res.json({ success: true, items: result.rows });
+    } catch (error) {
+        console.error('Error fetching homepage carousel:', error);
+        res.status(500).json({ success: false, message: 'Failed to fetch carousel items' });
+    }
+});
+
+// POST endpoint to upload a new homepage carousel image
+
+function getCarouselImageUpload() {
+    const uploadDir = path.join(__dirname, '../images/carousel');
+    if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    const storage = multer.diskStorage({
+        destination: function (req, file, cb) {
+            cb(null, uploadDir);
+        },
+        filename: function (req, file, cb) {
+            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+            cb(null, uniqueSuffix + '-' + file.originalname.replace(/\s+/g, '_'));
+        }
+    });
+    return multer({ storage: storage });
+}
+
+
+app.post('/api/homepage-carousel', upload.single('image'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'No image file uploaded' });
+        }
+        const imageUrl = `/images/carousel/${req.file.filename}`;
+        const altText = req.body.alt_text || '';
+        const description = req.body.description || '';
+        await client.query(
+            'INSERT INTO homepage_carousel (image_url, alt_text, description, is_active) VALUES ($1, $2, $3, TRUE)',
+            [imageUrl, altText, description]
+        );
+        res.json({ success: true, message: 'Image uploaded and added to carousel', image_url: imageUrl });
+    } catch (error) {
+        console.error('Error uploading carousel image:', error);
+        res.status(500).json({ success: false, message: 'Failed to upload image' });
+    }
+});
+
+// PUT endpoint to update alt text and description for a carousel image
+app.put('/api/homepage-carousel/:id', async (req, res) => {
+    try {
+        const imageId = parseInt(req.params.id);
+        const { alt_text, description } = req.body;
+        if (isNaN(imageId)) {
+            return res.status(400).json({ success: false, message: 'Invalid image ID' });
+        }
+        const result = await client.query(
+            'UPDATE homepage_carousel SET alt_text = $2, description = $3, updated_at = NOW() WHERE id = $1 RETURNING id',
+            [imageId, alt_text || '', description || '']
+        );
+        if (result.rowCount === 0) {
+            return res.status(404).json({ success: false, message: 'Image not found' });
+        }
+        res.json({ success: true, message: 'Image metadata updated' });
+    } catch (error) {
+        console.error('Error updating carousel image:', error);
+        res.status(500).json({ success: false, message: 'Failed to update image' });
+    }
+});
+
+// DELETE endpoint to remove a carousel image
+app.delete('/api/homepage-carousel/:id', async (req, res) => {
+    try {
+        const imageId = parseInt(req.params.id);
+        if (isNaN(imageId)) {
+            return res.status(400).json({ success: false, message: 'Invalid image ID' });
+        }
+        // Optionally, fetch image URL to delete file from disk (not required for DB only)
+        const result = await client.query('DELETE FROM homepage_carousel WHERE id = $1 RETURNING id', [imageId]);
+        if (result.rowCount === 0) {
+            return res.status(404).json({ success: false, message: 'Image not found' });
+        }
+        res.json({ success: true, message: 'Image deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting carousel image:', error);
+        res.status(500).json({ success: false, message: 'Failed to delete image' });
     }
 });
 

@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Function to create article element
-    function createArticleElement(article, index) {
+    function createArticleElement(article) {
         const articleDiv = document.createElement('div');
         
         // Add section divider before each article

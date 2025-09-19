@@ -155,7 +155,7 @@ function openCarouselLightbox(clickedImage, allSlides) {
     const closeBtn = modal.querySelector('.lightbox-close');
     
     // Create thumbnails for all carousel images
-    allSlides.forEach((slide, index) => {
+    allSlides.forEach((slide) => {
         const img = slide.querySelector('img');
         if (img) {
             const thumbnail = document.createElement('img');
@@ -264,7 +264,7 @@ function formatArticleContent(content) {
 }
 
 // Function to create article element
-function createArticleElement(article, index) {
+function createArticleElement(article) {
     const articleDiv = document.createElement('div');
     
     // Add section divider before each article (including the first one)
@@ -352,32 +352,79 @@ async function loadAndDisplayArticles() {
 
 // Initialize all functionality when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
-    //console.log('DOM Content Loaded - initializing main page functionality');
-    //console.log('Current page path:', window.location.pathname);
-    
     // Check if we're on the main page
     const currentPath = window.location.pathname;
     const isMainPage = currentPath === '/' || currentPath === '/api/' || currentPath.includes('main') || currentPath === '';
-    //console.log('Is main page:', isMainPage);
-    
-    // Initialize carousels only on main page
+
     if (isMainPage) {
-        //console.log('Initializing carousels...');
         const carouselContainers = document.querySelectorAll('.carousel-container[data-carousel]');
-        //console.log('Found carousel containers:', carouselContainers.length);
-        
-        carouselContainers.forEach(container => {
+
+        carouselContainers.forEach(async container => {
             const carouselId = container.getAttribute('data-carousel');
-            const slides = container.querySelectorAll('.carousel-slide');
-            const indicators = container.querySelectorAll('.indicator');
             const carousel = container.querySelector('.carousel');
-            
-            console.log(`Initializing carousel '${carouselId}':`, {
-                slides: slides.length,
-                indicators: indicators.length,
-                carousel: !!carousel
-            });
-            
+            const indicatorsContainer = container.querySelector('.carousel-indicators');
+
+            let slides = [];
+            let indicators = [];
+
+            if (carouselId === 'middle') {
+                // Fetch carousel data from API
+                try {
+                    const response = await fetch('/api/homepage-carousel');
+                    const data = await response.json();
+                    if (!data.success || !Array.isArray(data.items)) {
+                        console.error('Failed to load homepage carousel:', data.message);
+                        return;
+                    }
+
+                    // Clear previous content
+                    carousel.innerHTML = '';
+                    indicatorsContainer.innerHTML = '';
+
+                    // Create slides and indicators
+                    data.items.forEach((item, idx) => {
+                        const slideDiv = document.createElement('div');
+                        slideDiv.className = 'carousel-slide' + (idx === 0 ? ' active' : '');
+
+                        const img = document.createElement('img');
+                        img.src = item.image_url;
+                        img.alt = item.alt_text;
+                        img.style.cursor = 'pointer';
+                        img.addEventListener('click', function() {
+                            openCarouselLightbox(this, carousel.querySelectorAll('.carousel-slide'));
+                        });
+
+                        slideDiv.appendChild(img);
+
+                        // Optionally add description below image
+                        if (item.description) {
+                            const desc = document.createElement('div');
+                            desc.className = 'carousel-description';
+                            desc.textContent = item.description;
+                            slideDiv.appendChild(desc);
+                        }
+
+                        carousel.appendChild(slideDiv);
+                        slides.push(slideDiv);
+
+                        // Create indicator
+                        const indicator = document.createElement('span');
+                        indicator.className = 'indicator' + (idx === 0 ? ' active' : '');
+                        indicator.onclick = function() {
+                            currentSlide(idx + 1, carouselId);
+                        };
+                        indicatorsContainer.appendChild(indicator);
+                        indicators.push(indicator);
+                    });
+                } catch (err) {
+                    console.error('Error loading homepage carousel:', err);
+                }
+            } else {
+                // For other carousels, fallback to static initialization
+                slides = container.querySelectorAll('.carousel-slide');
+                indicators = container.querySelectorAll('.indicator');
+            }
+
             carousels[carouselId] = {
                 currentSlideIndex: 0,
                 slides: slides,
@@ -387,30 +434,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 autoSlideInterval: null,
                 isAutoSliding: false
             };
-            
-            // Add click events to middle carousel images for lightbox
-            if (carouselId === 'middle') {
-                slides.forEach(slide => {
-                    const img = slide.querySelector('img');
-                    if (img) {
-                        img.style.cursor = 'pointer';
-                        img.addEventListener('click', function() {
-                            openCarouselLightbox(this, slides);
-                        });
-                    }
-                });
-            }
-            
-            //console.log(`Carousel '${carouselId}' initialized with ${slides.length} slides`);
+
             showSlide(0, carouselId);
         });
-        
+
         // Start auto-slide for all carousels
         window.setTimeout(() => {
-            //console.log('Starting auto-slide after delay...');
             startAutoSlide();
         }, 1000);
-        
+
         // Load and display articles
         loadAndDisplayArticles();
     } else {

@@ -1,6 +1,4 @@
-const Quill = require('quill');
-
-// Dashboard functionality
+// ================= Dashboard Functionality ================= //
 document.addEventListener('DOMContentLoaded', function() {
     // Check if user is logged in (you might want to implement session management)
     checkAuthentication();
@@ -65,27 +63,41 @@ function backToDashboard() {
     if (reservationContainer) {
         reservationContainer.remove();
     }
-    
+
     // Remove home management container
     const homeContainer = document.getElementById('home-management');
     if (homeContainer) {
         homeContainer.remove();
     }
-    
+
     // Remove education management container
     const educationContainer = document.getElementById('education-management');
     if (educationContainer) {
         educationContainer.remove();
     }
-    
-    // Close any open modals
+
+    // Remove image management container
+    const imageContainer = document.getElementById('image-management');
+    if (imageContainer) {
+        imageContainer.remove();
+    }
+
+    // Close any open modals (home, education, images)
     closeEditModal();
-    
+    closeEducationEditModal && closeEducationEditModal();
+    // If you have an image modal close function, call it here
+    if (typeof closeImageEditModal === 'function') {
+        closeImageEditModal();
+    }
+
     // Show dashboard cards again
     const dashboardCards = document.querySelector('.dashboard-cards');
     dashboardCards.style.display = 'grid';
 }
 
+
+
+// ================= Hall Reservation Management ================= //
 
 // Dashboard card functions - reservation management implementation
 function viewReservations() {
@@ -311,7 +323,7 @@ function formatTime(timeString) {
 
 
 
-// Dashboard card functions - home page article management implementation
+// ================= Home Article Management ================= //
 
 function manageHome() {
     // Hide dashboard cards and show home management
@@ -921,7 +933,7 @@ function saveArticle() {
 
 
 
-
+// ================= Education Article Management ================= //
 
 function manageEducation() {
     // Hide dashboard cards and show education management
@@ -1479,11 +1491,153 @@ function saveEducationArticle(sectionId) {
     });
 }
 
-function manageApparel() {
-    if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-        window.alert('Apparel Management feature coming soon!');
-    } else {
-        console.log('Apparel Management feature coming soon!');
+
+
+// ================= Image Management ================= //
+function manageImages() {
+    // Hide dashboard cards and show image management
+    const dashboardCards = document.querySelector('.dashboard-cards');
+    const dashboardContent = document.querySelector('.dashboard-content');
+
+    dashboardCards.style.display = 'none';
+
+    // Create image management container
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'image-management';
+    imageContainer.id = 'image-management';
+
+    imageContainer.innerHTML = `
+        <div class="image-header">
+            <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
+            <h2>Homepage Carousel Image Management</h2>
+        </div>
+        <div class="image-actions" style="display: flex; justify-content: center; width: 100%;">
+            <form id="upload-image-form" enctype="multipart/form-data" style="display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 32px 0 24px 0; background: #f5f5f5; padding: 32px 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); max-width: 520px; width: 100%;">
+                <label for="image-upload" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 8px;">Upload New Image:</label>
+                <input type="file" id="image-upload" name="image" accept="image/*" required style="font-size: 1.1rem; padding: 12px; border-radius: 8px; border: 1px solid #ccc; width: 100%; max-width: 400px; background: #fff;">
+                <input type="text" id="image-alt" name="alt_text" placeholder="Alt text" required style="font-size: 1.1rem; padding: 12px; border-radius: 8px; border: 1px solid #ccc; width: 100%; max-width: 400px; background: #fff;">
+                <input type="text" id="image-desc" name="description" placeholder="Description" style="font-size: 1.1rem; padding: 12px; border-radius: 8px; border: 1px solid #ccc; width: 100%; max-width: 400px; background: #fff;">
+                <button type="submit" class="upload-btn" style="background: #d32f2f; color: #fff; font-size: 1.15rem; font-weight: 600; padding: 14px 32px; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(211,47,47,0.10); transition: background 0.2s; margin-top: 10px;">Upload Image</button>
+            </form>
+        </div>
+        <div class="images-grid" id="images-grid">
+            <div class="loading">Loading images...</div>
+        </div>
+    `;
+
+    dashboardContent.appendChild(imageContainer);
+
+    // Load images
+    loadCarouselImages();
+
+    // Handle image upload
+    document.getElementById('upload-image-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        try {
+            const response = await fetch('/api/homepage-carousel', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            if (data.success) {
+                if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+                    window.alert('Image uploaded successfully!');
+                } else {
+                    console.log('Image uploaded successfully!');
+                }
+                form.reset();
+                loadCarouselImages();
+            } else {
+                window.alert('Error uploading image: ' + data.message);
+            }
+        } catch (err) {
+            window.alert('Error uploading image. Please try again.');
+        }
+    });
+}
+
+async function loadCarouselImages() {
+    try {
+        const response = await fetch('/api/homepage-carousel', { credentials: 'include' });
+        const data = await response.json();
+        const container = document.getElementById('images-grid');
+        if (data.success && data.items.length > 0) {
+            container.innerHTML = `
+                <div class="image-grid-row" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; justify-items: center; align-items: stretch;">
+                    ${data.items.map(img => createImageCard(img)).join('')}
+                </div>
+            `;
+        } else {
+            container.innerHTML = '<div class="no-data">No images found. Upload your first image!</div>';
+        }
+    } catch (error) {
+        console.error('Error loading images:', error);
+        document.getElementById('images-grid').innerHTML = '<div class="error">Error loading images</div>';
     }
-    // TODO: Implement apparel management
+}
+
+function createImageCard(img) {
+    return `
+        <div class="image-card" data-image-id="${img.id}" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: #fafafa; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin: 12px; padding: 18px;">
+            <div class="image-preview" style="width: 100%; display: flex; justify-content: center; align-items: center;">
+                <img src="${img.image_url}" alt="${img.alt_text}" style="max-width: 320px; max-height: 220px; object-fit: contain; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.10);">
+            </div>
+            <div class="image-meta" style="width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 10px;">
+                <input type="text" class="edit-alt" value="${img.alt_text}" placeholder="Alt text" style="width: 90%; margin-bottom: 6px; text-align: center;">
+                <input type="text" class="edit-desc" value="${img.description || ''}" placeholder="Description" style="width: 90%; text-align: center;">
+            </div>
+            <div class="image-actions" style="width: 100%; display: flex; justify-content: center; gap: 16px; margin-top: 16px;">
+                <button class="save-btn" onclick="saveImageMeta(${img.id}, this)" style="background: #d32f2f; color: #fff; font-size: 1.08rem; font-weight: 600; padding: 12px 28px; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(25,118,210,0.10); transition: background 0.2s;">Save</button>
+                <button class="delete-btn" onclick="deleteCarouselImage(${img.id})" style="background: #F49F0A; color: #fff; font-size: 1.08rem; font-weight: 600; padding: 12px 28px; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(211,47,47,0.10); transition: background 0.2s;">Delete</button>
+            </div>
+        </div>
+    `;
+}
+
+function saveImageMeta(imageId, btn) {
+    const card = btn.closest('.image-card');
+    const alt = card.querySelector('.edit-alt').value.trim();
+    const desc = card.querySelector('.edit-desc').value.trim();
+    fetch(`/api/homepage-carousel/${imageId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alt_text: alt, description: desc })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.alert('Image metadata updated!');
+            loadCarouselImages();
+        } else {
+            window.alert('Error updating image: ' + data.message);
+        }
+    })
+    .catch(error => {
+        window.alert('Error updating image. Please try again.');
+    });
+}
+
+function deleteCarouselImage(imageId) {
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function'
+        ? window.confirm('Are you sure you want to delete this image? This action cannot be undone.')
+        : true) {
+        fetch(`/api/homepage-carousel/${imageId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.alert('Image deleted successfully!');
+                loadCarouselImages();
+            } else {
+                window.alert('Error deleting image: ' + data.message);
+            }
+        })
+        .catch(error => {
+            window.alert('Error deleting image. Please try again.');
+        });
+    }
 }

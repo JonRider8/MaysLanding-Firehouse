@@ -1,4 +1,4 @@
-let hotspots, currentHotSpot, apparatusItems, currentApparatus, aboutSectionButtons, yearButtons;
+let /*hotspots, currentHotSpot,*/ apparatusItems, currentApparatus, /*aboutSectionButtons,*/ yearButtons;
 
 // Initialize hotspots and currentHotSpot on DOMContentLoaded
 // Polyfill for URLSearchParams if not available
@@ -500,7 +500,7 @@ function openLightbox(clickedImage) {
     const closeBtn = modal.querySelector('.lightbox-close');
     
     // Create thumbnails for all images
-    allImages.forEach((img, index) => {
+    allImages.forEach((img) => {
         const thumbnail = document.createElement('img');
         thumbnail.src = img.src;
         thumbnail.alt = img.alt;
