@@ -98,7 +98,42 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize years drag scroll functionality
     initializeYearsDragScroll();
+
+    // Load chief info for about page
+    fetchChiefForAbout();
 });
+
+// Fetch chief info for public about page and update DOM
+async function fetchChiefForAbout() {
+    try {
+        const resp = await fetch('/api/chief-info');
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data.success || !data.chief) return;
+        const chief = data.chief;
+
+        // Update image
+        const img = document.querySelector('.chief-section .chief-image');
+        if (img && chief.image_url) {
+            img.src = chief.image_url;
+            img.alt = chief.alt_text || img.alt;
+        }
+
+        // Update name
+        const nameEl = document.querySelector('.chief-section #chief-name');
+        if (nameEl) {
+            nameEl.textContent = chief.name ? `Chief: ${chief.name}` : nameEl.textContent;
+        }
+
+        // Update bio (assume first <p> inside .chief-content is the bio)
+        const bioP = document.querySelector('.chief-section .chief-content p');
+        if (bioP) {
+            bioP.textContent = chief.bio || bioP.textContent;
+        }
+    } catch (err) {
+        console.error('Error fetching chief info for about page:', err);
+    }
+}
 
 // Page navigation functionality - WORKING VERSION
 function initializePageNavigation() {

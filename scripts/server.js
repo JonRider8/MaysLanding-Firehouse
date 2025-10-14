@@ -1286,7 +1286,8 @@ app.listen(PORT, () => {
 });
 
 // GET chief info (single row expected)
-app.get('/api/chief-info', requireAuth, async (req, res) => {
+// Public GET endpoint for chief info (so public site can display chief data)
+app.get('/api/chief-info', async (req, res) => {
     try {
         const result = await client.query('SELECT image_url, alt_text, name, bio, quote FROM chief_info LIMIT 1');
         if (result.rows.length === 0) {

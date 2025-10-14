@@ -282,4 +282,44 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
+
+    // Load chief info for join page
+    fetchChiefForJoin();
 });
+
+// Fetch chief info and update join page chief section
+async function fetchChiefForJoin() {
+    try {
+        const resp = await fetch('/api/chief-info');
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data.success || !data.chief) return;
+        const chief = data.chief;
+
+        // Update image
+        const img = document.querySelector('.chief-message-content img.chief-image');
+        if (img && chief.image_url) {
+            img.src = chief.image_url;
+            img.alt = chief.alt_text || img.alt;
+        }
+
+        // Update blockquote and cite
+        const bq = document.querySelector('.chief-message-content blockquote');
+        if (bq) {
+            // update quote text (remove existing text nodes except cite)
+            // clear children
+            while (bq.firstChild) bq.removeChild(bq.firstChild);
+            // insert quote as text in a paragraph-like node
+            const quoteNode = document.createElement('span');
+            quoteNode.textContent = chief.quote || '';
+            bq.appendChild(quoteNode);
+            // recreate cite
+            const newCite = document.createElement('cite');
+            const displayName = chief.name ? `${chief.name}` : 'Chief';
+            newCite.textContent = `— ${displayName}, Chief`;
+            bq.appendChild(newCite);
+        }
+    } catch (err) {
+        console.error('Error fetching chief info for join page:', err);
+    }
+}
