@@ -1036,6 +1036,26 @@ function getCarouselImageUpload() {
     return multer({ storage: storage });
 }
 
+// Multer storage for chief image uploads
+function getChiefImageUpload() {
+    const uploadDir = path.join(__dirname, '../images/chief');
+    if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    const storage = multer.diskStorage({
+        destination: function (req, file, cb) {
+            cb(null, uploadDir);
+        },
+        filename: function (req, file, cb) {
+            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+            cb(null, uniqueSuffix + '-' + file.originalname.replace(/\s+/g, '_'));
+        }
+    });
+    return multer({ storage: storage });
+}
+
+const chiefUpload = getChiefImageUpload();
+
 
 app.post('/api/homepage-carousel', upload.single('image'), async (req, res) => {
     try {
@@ -1263,4 +1283,55 @@ app.listen(PORT, () => {
   console.log(`Mays Landing Fire Company server is running on port ${PORT}`);
   console.log(`Website: http://localhost:${PORT}`);
   console.log(`Server restarted at ${new Date().toLocaleString()}`);
+});
+
+// GET chief info (single row expected)
+app.get('/api/chief-info', requireAuth, async (req, res) => {
+    try {
+        const result = await client.query('SELECT image_url, alt_text, name, bio, quote FROM chief_info LIMIT 1');
+        if (result.rows.length === 0) {
+            return res.json({ success: true, chief: null });
+        }
+        res.json({ success: true, chief: result.rows[0] });
+    } catch (error) {
+        console.error('Error fetching chief info:', error);
+        res.status(500).json({ success: false, message: 'Failed to fetch chief info' });
+    }
+});
+
+// PUT update chief info (allows optional image upload)
+app.put('/api/chief-info', requireAuth, chiefUpload.single('image'), async (req, res) => {
+    try {
+        const { alt_text, name, bio, quote } = req.body;
+
+        if (!alt_text || !name || !bio || !quote) {
+            return res.status(400).json({ success: false, message: 'Missing required fields' });
+        }
+
+        // Determine image URL: use uploaded file if present, otherwise keep existing one
+        let imageUrl = null;
+        if (req.file) {
+            imageUrl = `/images/chief/${req.file.filename}`;
+        } else {
+            // fetch existing image_url if present
+            const cur = await client.query('SELECT image_url FROM chief_info LIMIT 1');
+            if (cur.rows.length > 0) {
+                imageUrl = cur.rows[0].image_url;
+            }
+        }
+
+        // Replace existing row by deleting all and inserting new single row
+        await client.query('BEGIN');
+        await client.query('DELETE FROM chief_info');
+        const insertQuery = 'INSERT INTO chief_info (image_url, alt_text, name, bio, quote) VALUES ($1, $2, $3, $4, $5) RETURNING image_url, alt_text, name, bio, quote';
+        const values = [imageUrl, alt_text || '', name || '', bio || '', quote || ''];
+        const result = await client.query(insertQuery, values);
+        await client.query('COMMIT');
+
+        res.json({ success: true, chief: result.rows[0] });
+    } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error('Error updating chief info:', error);
+        res.status(500).json({ success: false, message: 'Failed to update chief info' });
+    }
 });

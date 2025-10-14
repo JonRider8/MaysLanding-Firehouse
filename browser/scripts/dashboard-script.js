@@ -90,6 +90,12 @@ function backToDashboard() {
         closeImageEditModal();
     }
 
+    // Remove chief management container
+    const chiefContainer = document.getElementById('chief-management');
+    if (chiefContainer) {
+        chiefContainer.remove();
+    }
+
     // Show dashboard cards again
     const dashboardCards = document.querySelector('.dashboard-cards');
     dashboardCards.style.display = 'grid';
@@ -1640,4 +1646,217 @@ function deleteCarouselImage(imageId) {
             window.alert('Error deleting image. Please try again.');
         });
     }
+}
+
+
+
+// ================= Chief Info Management ================= //
+function manageChiefInfo() {
+    // Hide dashboard cards and show chief info management
+    const dashboardCards = document.querySelector('.dashboard-cards');
+    const dashboardContent = document.querySelector('.dashboard-content');
+    dashboardCards.style.display = 'none';
+
+    // Create chief info management container
+    const chiefContainer = document.createElement('div');
+    chiefContainer.className = 'chief-management';
+    chiefContainer.id = 'chief-management';
+
+    // Add content to chiefContainer (image file input + alt, name, bio, quote)
+    chiefContainer.innerHTML = `
+        <h2>Manage Chief Information</h2>
+        <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
+        <style>
+            /* Scoped styles for injected chief form */
+            .chief-management .chief-form {
+                max-width: 720px;
+                margin: 0 auto;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 8px;
+            }
+            .chief-management .chief-form label { display: block; font-weight:600; margin-bottom:6px; }
+            .chief-management .chief-form input[type="text"],
+            .chief-management .chief-form input[type="file"],
+            .chief-management .chief-form textarea { width: 100%; box-sizing: border-box; padding:8px; border:1px solid #ccc; border-radius:6px; }
+            .chief-management .image-row { display:flex; flex-direction:column; align-items:center; gap:8px; }
+            .chief-management .image-row img { max-width:320px; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+            .chief-management .actions-row { display:flex; gap:12px; align-items:center; }
+            .chief-management textarea.bio { min-height:160px; }
+            .chief-management textarea.quote { min-height:96px; }
+        </style>
+
+        <form id="chief-info-form" class="chief-form" enctype="multipart/form-data">
+            <div class="image-row">
+                <label for="chief-image">Image (required)</label>
+                <input type="file" id="chief-image" name="image" accept="image/*" required />
+            </div>
+
+            <div>
+                <label for="chief-alt">Image Alt Text (required)</label>
+                <input type="text" id="chief-alt" name="alt_text" required />
+            </div>
+
+            <div>
+                <label for="chief-name">Name (required)</label>
+                <input type="text" id="chief-name" name="name" required />
+            </div>
+
+            <div>
+                <label for="chief-bio">Bio (required)</label>
+                <textarea id="chief-bio" name="bio" class="bio" rows="6" required></textarea>
+            </div>
+
+            <div>
+                <label for="chief-quote">Quote (required)</label>
+                <textarea id="chief-quote" name="quote" class="quote" rows="4" required></textarea>
+            </div>
+
+            <div class="actions-row">
+                <button type="submit">Save Chief Info</button>
+                <button type="button" id="chief-refresh-btn">Refresh</button>
+            </div>
+        </form>
+    `;
+
+    dashboardContent.appendChild(chiefContainer);
+
+    // Wire form submit and refresh behavior
+    const chiefForm = document.getElementById('chief-info-form');
+    if (chiefForm) {
+        chiefForm.addEventListener('submit', saveChiefInfo);
+    }
+    const refreshBtn = document.getElementById('chief-refresh-btn');
+    if (refreshBtn) refreshBtn.addEventListener('click', fetchChiefInfo);
+
+    // Load existing chief info into the form
+    fetchChiefInfo();
+}
+
+// Fetch existing chief info from server and populate the form
+async function fetchChiefInfo() {
+    try {
+        const response = await fetch('/api/chief-info', { credentials: 'include' });
+        if (!response.ok) {
+            console.error('Failed to fetch chief info:', response.status);
+            return;
+        }
+        const data = await response.json();
+        if (!data.success) return;
+        const chief = data.chief || {};
+        // Populate fields
+        const alt = document.getElementById('chief-alt');
+        const name = document.getElementById('chief-name');
+        const bio = document.getElementById('chief-bio');
+        const quote = document.getElementById('chief-quote');
+        const imagePreviewId = 'chief-image-preview';
+
+        if (alt) alt.value = chief.alt_text || '';
+        if (name) name.value = chief.name || '';
+        if (bio) bio.value = chief.bio || '';
+        if (quote) quote.value = chief.quote || '';
+
+        // Render image preview (if available) next to file input
+        const imageInput = document.getElementById('chief-image');
+        if (imageInput) {
+            // remove old preview if exists
+            const existing = document.getElementById(imagePreviewId);
+            if (existing) existing.remove();
+
+            if (chief.image_url) {
+                const img = document.createElement('img');
+                img.id = imagePreviewId;
+                img.src = chief.image_url;
+                img.alt = chief.alt_text || 'Chief image';
+                img.style.maxWidth = '220px';
+                img.style.display = 'block';
+                img.style.marginTop = '8px';
+                imageInput.parentNode.insertBefore(img, imageInput.nextSibling);
+                // if there is already an image stored, file input should be optional for edits
+                imageInput.required = false;
+            } else {
+                // no stored image; require user to choose one
+                imageInput.required = true;
+            }
+        }
+    } catch (err) {
+        console.error('Error fetching chief info:', err);
+    }
+}
+
+// Handle form submit: upload image (if chosen) and update chief info
+async function saveChiefInfo(event) {
+    event.preventDefault();
+    const form = document.getElementById('chief-info-form');
+    if (!form) return;
+
+    const imageInput = document.getElementById('chief-image');
+    const alt = document.getElementById('chief-alt').value.trim();
+    const name = document.getElementById('chief-name').value.trim();
+    const bio = document.getElementById('chief-bio').value.trim();
+    const quote = document.getElementById('chief-quote').value.trim();
+
+    if (!alt || !name || !bio || !quote) {
+        window.alert('All fields are required');
+        return;
+    }
+
+    try {
+        // Prefer FormData in browser for file upload; fall back to JSON if not available
+        const hasFormData = (typeof window !== 'undefined' && typeof window.FormData !== 'undefined');
+        let response;
+        if (hasFormData) {
+            const fd = new window.FormData();
+            if (imageInput && imageInput.files && imageInput.files.length > 0) {
+                fd.append('image', imageInput.files[0]);
+            }
+            fd.append('alt_text', alt);
+            fd.append('name', name);
+            fd.append('bio', bio);
+            fd.append('quote', quote);
+
+            response = await fetch('/api/chief-info', {
+                method: 'PUT',
+                body: fd,
+                credentials: 'include'
+            });
+        } else {
+            // Non-browser environment fallback
+            response = await fetch('/api/chief-info', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ alt_text: alt, name, bio, quote })
+            });
+        }
+
+        const data = await response.json();
+        if (data.success) {
+            window.alert('Chief information updated successfully');
+            fetchChiefInfo();
+        } else {
+            window.alert('Error updating chief info: ' + (data.message || 'Unknown'));
+        }
+    } catch (err) {
+        console.error('Error saving chief info:', err);
+        window.alert('Error saving chief info. See console for details.');
+    }
+}
+
+// Expose new functions to window for other scripts
+if (typeof window !== 'undefined') {
+    window.fetchChiefInfo = fetchChiefInfo;
+    window.saveChiefInfo = saveChiefInfo;
+}
+
+
+
+// ================= Apparatus Functions ================= //
+function manageApparatus() {
+    // Hide dashboard cards and show apparatus management
+    const dashboardCards = document.querySelector('.dashboard-cards');
+    const dashboardContent = document.querySelector('.dashboard-content');
+    dashboardCards.style.display = 'none';
+    dashboardContent.style.display = 'block';
 }
