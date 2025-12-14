@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const fs = require('fs');
 const express = require('express');
 const session = require('express-session');
@@ -8,13 +10,13 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const { formatEmailContent, formatConfirmationEmail, formatCancellationCustomerEmail, formatCancellationCoordinatorEmail, formatJoinApplicationEmail, formatJoinConfirmationEmail, formatDonationReceiptEmail, generateConfirmationCode } = require('./email-formatting');
 const Client = require('pg').Client;
-const stripe = require('stripe')('sk_test_51S5vTURyw7xFhn7CPq9t3O5iHwNCxa7asDE9QAKLyCFVABGidtiLfIdpCUf3wxIsubOp8vYsrS8O4uGRperOcmX000ZcgQ8eOt');
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const multer = require('multer');
 const upload = getCarouselImageUpload();
 
 const PORT = process.env.PORT || 3001;
 
-const STRIPE_WEBHOOK_SECRET = 'whsec_f7ec341d5d7d98c6ad90e033bc49ff1f06e7cb26b3ed950ad0d0afb1a4899f8c';
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 
 // Basic middleware
 app.use(cors());
@@ -115,22 +117,22 @@ async function handlePaymentSuccess(paymentIntent) {
 
 // Session configuration
 app.use(session({
-    secret: 'mays-landing-fire-company-admin-secret-2024', // Change this to a secure random string in production
+    secret: process.env.SESSION_SECRET || 'fallback-secret-change-in-production',
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: false, // Set to true in production with HTTPS
+        secure: process.env.NODE_ENV === 'production',
         httpOnly: true,
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
     }
 }));
 
 const client = new Client({
-    user: 'postgres',
-    host: 'localhost',
-    database: 'Mays_Landing_FHDB',
-    password: 'postgres',
-    port: 5432,
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: process.env.DB_NAME,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT,
 });
 
 // Connect to PostgreSQL with proper error handling
@@ -165,12 +167,12 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Email transporter configuration for hall rental forms
 const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
+    host: process.env.EMAIL_HOST,
+    port: process.env.EMAIL_PORT,
     secure: false,
     auth: {
-        user: 'jonpriderbiz@gmail.com',
-        pass: 'zvzacybisirerque'
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASSWORD
     },
     tls: { 
         rejectUnauthorized: false 
@@ -222,7 +224,7 @@ async function sendDonationReceipt(donationData) {
         // Send email to donor
         console.log('📤 Attempting to send email via transporter...');
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
+            from: process.env.EMAIL_USER,
             to: email,
             subject: 'Thank You for Your Donation to Mays Landing Fire Department',
             html: emailContent
@@ -347,16 +349,16 @@ app.post('/submit-rental-form', express.json(), async (req, res) => {
         
         // Send email to hall rental coordinator
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
-            to: 'jonpriderbiz@gmail.com', // Main recipient
-            cc: 'mousii666@gmail.com', // Copy to your email
+            from: process.env.EMAIL_USER,
+            to: process.env.COORDINATOR_EMAIL,
+            cc: process.env.CC_EMAIL,
             subject: `Hall Rental Request - ${firstName} ${lastName} (${confirmationCode})`,
             html: emailContent
         });
         
         // Send confirmation email to the requester
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
+            from: process.env.EMAIL_USER,
             to: formData.email,
             subject: 'Mays Landing Fire Company - Hall Rental Request Received',
             html: formatConfirmationEmail(formData)
@@ -392,16 +394,16 @@ app.post('/submit-join-application', express.json(), async (req, res) => {
         
         // Send email to recruitment coordinator (same as hall coordinator)
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
-            to: 'jonpriderbiz@gmail.com', // Main recipient (hall coordinator email)
-            cc: 'mousii666@gmail.com', // Copy to your email
+            from: process.env.EMAIL_USER,
+            to: process.env.COORDINATOR_EMAIL,
+            cc: process.env.CC_EMAIL,
             subject: `New Volunteer Application - ${formData.firstName} ${formData.lastName}`,
             html: emailContent
         });
         
         // Send confirmation email to the applicant
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
+            from: process.env.EMAIL_USER,
             to: formData.email,
             subject: 'Mays Landing Fire Company - Volunteer Application Received',
             html: formatJoinConfirmationEmail(formData)
@@ -499,7 +501,7 @@ app.post('/submit-cancellation-form', express.json(), async (req, res) => {
         
         // Send email to customer
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
+            from: process.env.EMAIL_USER,
             to: cancelEmail,
             subject: 'Mays Landing Fire Company - Reservation Cancellation Confirmation',
             html: customerEmail
@@ -507,9 +509,9 @@ app.post('/submit-cancellation-form', express.json(), async (req, res) => {
         
         // Send email to coordinator
         await transporter.sendMail({
-            from: 'jonpriderbiz@gmail.com',
-            to: 'jonpriderbiz@gmail.com', // Main recipient
-            cc: 'mousii666@gmail.com', // Copy to your email
+            from: process.env.EMAIL_USER,
+            to: process.env.COORDINATOR_EMAIL,
+            cc: process.env.CC_EMAIL,
             subject: `Hall Rental Cancellation - ${firstName} ${lastName} (${reservations.length} reservation${reservations.length > 1 ? 's' : ''})`,
             html: coordinatorEmail
         });
