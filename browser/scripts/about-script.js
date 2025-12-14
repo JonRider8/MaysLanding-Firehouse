@@ -101,7 +101,149 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Load chief info for about page
     fetchChiefForAbout();
+
+    // Load apparatus data and update background images
+    loadApparatusData();
 });
+
+// Fetch all apparatus data and update the about page apparatus items with database images
+async function loadApparatusData() {
+    try {
+        const response = await fetch('/api/apparatus/names');
+        if (!response.ok) {
+            console.error('Failed to fetch apparatus names:', response.status);
+            return;
+        }
+        const json = await response.json();
+        if (!json.success || !Array.isArray(json.names)) {
+            console.error('Invalid apparatus names response');
+            return;
+        }
+
+        // For each apparatus name, fetch its details and update the UI
+        for (const name of json.names) {
+            try {
+                const detailsResp = await fetch(`/api/apparatus/details?name=${encodeURIComponent(name)}`);
+                if (!detailsResp.ok) continue;
+                
+                const detailsJson = await detailsResp.json();
+                if (!detailsJson.success || !detailsJson.apparatus) continue;
+                
+                const apparatus = detailsJson.apparatus;
+                
+                // Find the corresponding apparatus item element by matching the name
+                // Convert apparatus name to ID format (e.g., "Ladder 18-15" -> "ladder-18-15")
+                const elementId = name.toLowerCase().replace(/\s+/g, '-');
+                const apparatusElement = document.getElementById(elementId);
+                
+                if (apparatusElement && apparatus.main_image) {
+                    // Set the background image
+                    apparatusElement.style.backgroundImage = `url('${apparatus.main_image}')`;
+                    apparatusElement.style.backgroundSize = 'cover';
+                    apparatusElement.style.backgroundPosition = 'center';
+                    apparatusElement.style.backgroundRepeat = 'no-repeat';
+                    
+                    console.log(`Updated ${elementId} with image: ${apparatus.main_image}`);
+                }
+
+                // Update the apparatus info description if it exists
+                if (apparatus.description) {
+                    const infoElement = document.getElementById(`${elementId}-info`);
+                    if (infoElement) {
+                        // Find or create the description paragraph
+                        let descParagraph = infoElement.querySelector('.apparatus-description');
+                        if (!descParagraph) {
+                            // Create new paragraph and insert after the title
+                            descParagraph = document.createElement('div');
+                            descParagraph.className = 'apparatus-description';
+                            const title = infoElement.querySelector('.apparatus-title');
+                            if (title && title.nextSibling) {
+                                infoElement.insertBefore(descParagraph, title.nextSibling);
+                            } else if (title) {
+                                title.parentNode.insertBefore(descParagraph, title.nextSibling);
+                            } else {
+                                infoElement.insertBefore(descParagraph, infoElement.firstChild);
+                            }
+                        }
+                        // Set the HTML description from database
+                        descParagraph.innerHTML = apparatus.description;
+                        console.log(`Updated ${elementId}-info with description`);
+                    }
+                }
+
+                // Update gallery images for this apparatus
+                if (apparatus.id) {
+                    try {
+                        const galleryResp = await fetch(`/api/apparatus/gallery/${apparatus.id}`);
+                        if (galleryResp.ok) {
+                            const galleryJson = await galleryResp.json();
+                            console.log(`Gallery response for ${name} (id: ${apparatus.id}):`, galleryJson);
+                            if (galleryJson.success && Array.isArray(galleryJson.gallery) && galleryJson.gallery.length > 0) {
+                                const infoElement = document.getElementById(`${elementId}-info`);
+                                console.log(`Looking for element with id: ${elementId}-info`, 'Found:', !!infoElement);
+                                if (infoElement) {
+                                    // Remove existing Gallery h4 if it exists (to avoid duplicates)
+                                    const existingGalleryHeadings = infoElement.querySelectorAll('h4');
+                                    existingGalleryHeadings.forEach(h4 => {
+                                        if (h4.textContent.trim() === 'Gallery') {
+                                            h4.remove();
+                                        }
+                                    });
+                                    
+                                    // Remove existing lightbox images that are direct children
+                                    const existingDirectImages = Array.from(infoElement.children).filter(child => 
+                                        child.tagName === 'IMG' && child.classList.contains('lightbox')
+                                    );
+                                    existingDirectImages.forEach(img => img.remove());
+                                    
+                                    // Find or create the gallery container
+                                    let galleryContainer = infoElement.querySelector('.apparatus-gallery');
+                                    if (!galleryContainer) {
+                                        // Create gallery section
+                                        galleryContainer = document.createElement('div');
+                                        galleryContainer.className = 'apparatus-gallery';
+                                        
+                                        const galleryTitle = document.createElement('h4');
+                                        galleryTitle.textContent = 'Gallery';
+                                        galleryContainer.appendChild(galleryTitle);
+                                        
+                                        infoElement.appendChild(galleryContainer);
+                                    } else {
+                                        // Clear existing gallery images (keep the title)
+                                        const existingImages = galleryContainer.querySelectorAll('img.lightbox');
+                                        existingImages.forEach(img => img.remove());
+                                    }
+                                    
+                                    // Add gallery images from database
+                                    galleryJson.gallery.forEach(item => {
+                                        const img = document.createElement('img');
+                                        img.className = 'lightbox';
+                                        img.src = item.image_url;
+                                        img.alt = item.alt_text || name;
+                                        galleryContainer.appendChild(img);
+                                    });
+                                    
+                                    console.log(`Updated ${elementId}-info with ${galleryJson.gallery.length} gallery images`);
+                                    
+                                    // Re-initialize lightbox for new images
+                                    initializeLightbox();
+                                }
+                            } else {
+                                console.log(`No gallery images found for ${name} (id: ${apparatus.id})`);
+                            }
+                        }
+                    } catch (galleryErr) {
+                        console.error(`Error loading gallery for ${name}:`, galleryErr);
+                    }
+                }
+            } catch (err) {
+                console.error(`Error loading apparatus details for ${name}:`, err);
+            }
+        }
+    } catch (err) {
+        console.error('Error loading apparatus data:', err);
+    }
+}
 
 // Fetch chief info for public about page and update DOM
 async function fetchChiefForAbout() {
@@ -373,6 +515,8 @@ function handleSectionNavigation() {
 
 // Initialize section navigation
 handleSectionNavigation();
+
+
 
 
 // === APPARATUS FUNCTIONS ===

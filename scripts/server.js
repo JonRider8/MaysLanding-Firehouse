@@ -1056,6 +1056,25 @@ function getChiefImageUpload() {
 
 const chiefUpload = getChiefImageUpload();
 
+// Multer storage for apparatus image uploads
+function getApparatusImageUpload() {
+    const uploadDir = path.join(__dirname, '../images/trucks');
+    if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    const storage = multer.diskStorage({
+        destination: function (req, file, cb) {
+            cb(null, uploadDir);
+        },
+        filename: function (req, file, cb) {
+            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+            cb(null, uniqueSuffix + '-' + file.originalname.replace(/\s+/g, '_'));
+        }
+    });
+    return multer({ storage: storage });
+}
+
+const apparatusUpload = getApparatusImageUpload();
 
 app.post('/api/homepage-carousel', upload.single('image'), async (req, res) => {
     try {
@@ -1299,6 +1318,164 @@ app.get('/api/chief-info', async (req, res) => {
         res.status(500).json({ success: false, message: 'Failed to fetch chief info' });
     }
 });
+
+// GET apparatus names (simple list of names from apparatus table)
+// Public endpoint returning { success: true, names: [...] }
+app.get('/api/apparatus/names', async (req, res) => {
+    try {
+        const query = `SELECT name FROM apparatus ORDER BY name`;
+        const result = await client.query(query);
+        const names = result.rows.map(r => r.name).filter(Boolean);
+        res.json({ success: true, names });
+    } catch (error) {
+        console.error('Error fetching apparatus names:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+app.get('/api/apparatus/details?:name', async (req, res) => {
+    try {
+        const apparatusName = req.query.name;
+        const query = `SELECT id, main_image, alt_text, name, description FROM apparatus WHERE name = $1`;
+        const result = await client.query(query, [apparatusName]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Apparatus not found' });
+        }
+        res.json({ success: true, apparatus: result.rows[0] });
+    } catch (error) {
+        console.error('Error fetching apparatus details:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+app.get('/api/apparatus/gallery/:id', async (req, res) => {
+    try {
+        const apparatusId = parseInt(req.params.id);
+        const query = `SELECT image_url, alt_text FROM apparatus_gallery WHERE apparatus_id = $1 ORDER BY image_url DESC`;
+        const result = await client.query(query, [apparatusId]);
+        res.json({ success: true, gallery: result.rows });
+    } catch (error) {
+        console.error('Error fetching apparatus gallery:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+app.get('/api/apparatus_gallery', async (req, res) => {
+    try {
+        const query = `SELECT id, apparatus_id, image_url, alt_text FROM apparatus_gallery ORDER BY apparatus_id, id`;
+        const result = await client.query(query);
+        res.json({ success: true, gallery: result.rows });
+    } catch (error) {
+        console.error('Error fetching apparatus gallery:', error);
+        res.status(500).json({ success: false, message: 'Internal server error' });
+    }
+});
+
+app.put('/api/apparatus/:id', requireAuth, apparatusUpload.fields([
+    { name: 'main_image', maxCount: 1 },
+    { name: 'gallery_file_new', maxCount: 10 }
+]), async (req, res) => {
+    const apparatusId = parseInt(req.params.id);
+
+    try {
+
+        // Process main apparatus details
+        let mainImageUrl = null;
+        if (req.files && req.files['main_image']) {
+            mainImageUrl = '/images/trucks/' + req.files['main_image'][0].filename;
+        }
+
+        const description = req.body.description || '';
+        const mainImageAlt = req.body.main_image_alt || '';
+        const name = req.body.name || '';
+
+        // Update main apparatus details
+        const updateFields = [];
+        const updateValues = [];
+        let valueIndex = 1;
+
+        if (description) {
+            updateFields.push(`description = $${valueIndex++}`);
+            updateValues.push(description);
+        }
+        if (mainImageAlt) {
+            updateFields.push(`alt_text = $${valueIndex++}`);
+            updateValues.push(mainImageAlt);
+        }
+        if (mainImageUrl) {
+            updateFields.push(`main_image = $${valueIndex++}`);
+            updateValues.push(mainImageUrl);
+        }
+        if (name) {
+            updateFields.push(`name = $${valueIndex++}`);
+            updateValues.push(name);
+        }
+
+        if (updateFields.length > 0) {
+            updateValues.push(apparatusId);
+            await client.query(
+                `UPDATE apparatus SET ${updateFields.join(', ')} WHERE id = $${valueIndex}`,
+                updateValues
+            );
+        }
+
+        // Process gallery images
+        // Handle existing gallery item updates (alt text changes)
+        for (const key in req.body) {
+            if (key.startsWith('gallery_alt_')) {
+                const galleryId = key.replace('gallery_alt_', '');
+                const altText = req.body[key];
+                
+                // Skip if galleryId is not a valid number
+                const parsedGalleryId = parseInt(galleryId);
+                if (isNaN(parsedGalleryId)) continue;
+                
+                // Check if there's also a new file for this gallery item
+                const fileKey = `gallery_file_${galleryId}`;
+                if (req.files && req.files[fileKey]) {
+                    const galleryImageUrl = '/images/trucks/' + req.files[fileKey][0].filename;
+                    await client.query(
+                        'UPDATE apparatus_gallery SET image_url = $1, alt_text = $2 WHERE id = $3 AND apparatus_id = $4',
+                        [galleryImageUrl, altText, parsedGalleryId, apparatusId]
+                    );
+                } else {
+                    // Just update alt text
+                    await client.query(
+                        'UPDATE apparatus_gallery SET alt_text = $1 WHERE id = $2 AND apparatus_id = $3',
+                        [altText, parsedGalleryId, apparatusId]
+                    );
+                }
+            }
+        }
+
+        // Handle new gallery images
+        if (req.files && req.files['gallery_file_new']) {
+            for (let i = 0; i < req.files['gallery_file_new'].length; i++) {
+                const file = req.files['gallery_file_new'][i];
+                const galleryImageUrl = '/images/trucks/' + file.filename;
+                const altText = req.body[`gallery_alt_new_${i}`] || '';
+                
+                await client.query(
+                    'INSERT INTO apparatus_gallery (apparatus_id, image_url, alt_text) VALUES ($1, $2, $3)',
+                    [apparatusId, galleryImageUrl, altText]
+                );
+            }
+        }
+
+        // Fetch updated apparatus details
+        const result = await client.query(
+            'SELECT * FROM apparatus WHERE id = $1',
+            [apparatusId]
+        );
+
+        res.json({ success: true, message: 'Apparatus details updated', apparatus: result.rows[0] });
+    } catch (error) {
+        console.error('Error updating apparatus details:', error);
+        res.status(500).json({ success: false, message: 'Failed to update apparatus details', error: error.message });
+    }
+});
+
+
 
 // PUT update chief info (allows optional image upload)
 app.put('/api/chief-info', requireAuth, chiefUpload.single('image'), async (req, res) => {

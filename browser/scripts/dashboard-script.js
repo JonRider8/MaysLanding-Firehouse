@@ -96,6 +96,11 @@ function backToDashboard() {
         chiefContainer.remove();
     }
 
+    const apparatusContainer = document.getElementById('apparatus-management');
+    if (apparatusContainer) {
+        apparatusContainer.remove();
+    }
+
     // Show dashboard cards again
     const dashboardCards = document.querySelector('.dashboard-cards');
     dashboardCards.style.display = 'grid';
@@ -1859,4 +1864,340 @@ function manageApparatus() {
     const dashboardContent = document.querySelector('.dashboard-content');
     dashboardCards.style.display = 'none';
     dashboardContent.style.display = 'block';
+
+    // Remove any existing apparatus management container
+    const existing = document.getElementById('apparatus-management');
+    if (existing) existing.remove();
+
+    // Create apparatus management container
+    const container = document.createElement('div');
+    container.id = 'apparatus-management';
+    container.className = 'apparatus-management';
+    container.innerHTML = `
+        <div class="apparatus-header" style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:18px;gap:12px;">
+            <!-- keep the back button markup and class exactly as-is for styling consistency -->
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
+                <h2 style="margin:0;text-align:center;">Manage Apparatus</h2>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <label for="apparatus-select" style="font-weight:600;">Select Apparatus You Wish To Manage:</label>
+                <select id="apparatus-select" style="min-width:280px;max-width:520px;padding:8px;border-radius:6px;border:1px solid #ccc;"></select>
+                <button id="apparatus-submit-btn" class="btn" style="padding:8px 12px;border-radius:6px;">Submit</button>
+            </div>
+        </div>
+    `;
+
+    dashboardContent.appendChild(container);
+
+    // Wire submit button behavior - fetch details and render editor
+    const submitBtn = document.getElementById('apparatus-submit-btn');
+    if (submitBtn) submitBtn.addEventListener('click', async function () {
+        const select = document.getElementById('apparatus-select');
+        if (!select) return;
+        const selectedApparatus = select.value;
+        if (!selectedApparatus) return;
+        // Fetch details and render the editor UI
+        const details = await fetchApparatusDetails(selectedApparatus);
+        console.log('Fetched apparatus details:', details);
+        if (!details) {
+            window.alert('Failed to load apparatus details');
+            return;
+        }
+        renderApparatusEditor(details);
+    });
+
+    const select = document.getElementById('apparatus-select');
+    if (select) select.addEventListener('change', function () {
+        const val = this.value;
+        const details = document.getElementById('apparatus-details');
+        if (details) {
+            details.innerHTML = `<div style="padding:12px;background:#fafafa;border-radius:8px;border:1px solid #eee;"><strong>${val || '—'}</strong><p style="margin:8px 0 0;color:#444">Details and editing UI for this apparatus can be added here.</p></div>`;
+        }
+    });
+
+    // Load list
+    fetchApparatusNames();
+}
+
+// Fetch apparatus names from server and populate the select dropdown
+async function fetchApparatusNames() {
+    try {
+        const resp = await fetch('/api/apparatus/names');
+        if (!resp.ok) {
+            console.error('Failed to fetch apparatus names:', resp.status);
+            return;
+        }
+        const json = await resp.json();
+        if (!json.success) {
+            console.error('API returned failure while fetching apparatus names');
+            return;
+        }
+        const names = Array.isArray(json.names) ? json.names : [];
+        const select = document.getElementById('apparatus-select');
+        if (!select) return;
+        // Clear existing options
+        select.innerHTML = '';
+        // Add placeholder
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Select an apparatus --';
+        select.appendChild(placeholder);
+        // Append options
+        names.forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            select.appendChild(opt);
+        });
+    } catch (err) {
+        console.error('Error fetching apparatus names:', err);
+    }
+}
+
+async function fetchApparatusDetails(name) {
+    try {
+        const resp = await fetch(`/api/apparatus/details?name=${encodeURIComponent(name)}`);
+        if (!resp.ok) {
+            console.error('Failed to fetch apparatus details:', resp.status);
+            return null;
+        }
+        const json = await resp.json();
+        // DEBUG: log the raw JSON so we can inspect shape returned by server
+        console.debug('[debug] fetchApparatusDetails - response json:', json);
+        if (!json.success) {
+            console.error('API returned failure while fetching apparatus details');
+            return null;
+        }
+        // The server returns the apparatus under `apparatus` (not `details`).
+        // Normalize to the `details` shape the client expects and fetch gallery.
+        if ('apparatus' in json && json.apparatus) {
+            const a = json.apparatus;
+            const details = {
+                id: a.id,
+                name: a.name,
+                main_image: a.main_image || '',
+                main_image_alt: a.alt_text || '',
+                description: a.description || '',
+                gallery: []
+            };
+            // attempt to load gallery items; if it fails, leave gallery as []
+            try {
+                const gallery = await fetchApparatusGallery(a.id);
+                if (Array.isArray(gallery)) details.gallery = gallery;
+            } catch (eg) {
+                console.warn('Unable to fetch apparatus gallery for id', a.id, eg);
+            }
+            return details;
+        }
+
+        console.warn('fetchApparatusDetails: response.success is true but json.details/json.apparatus is missing or null');
+        return null;
+    } catch (err) {
+        console.error('Error fetching apparatus details:', err);
+        return null;
+    }
+}
+
+async function fetchApparatusGallery(id) {
+    try {
+        const resp = await fetch(`/api/apparatus/gallery/${encodeURIComponent(id)}`);
+        if (!resp.ok) {
+            console.error('Failed to fetch apparatus gallery:', resp.status);
+            return;
+        }
+        const json = await resp.json();
+        if (!json.success) {
+            console.error('API returned failure while fetching apparatus gallery');
+            return;
+        }
+        return json.gallery;
+    } catch (err) {
+        console.error('Error fetching apparatus gallery:', err);
+    }
+}
+
+// Expose for other scripts/tests
+if (typeof window !== 'undefined') {
+    window.fetchApparatusNames = fetchApparatusNames;
+    window.fetchApparatusGallery = fetchApparatusGallery;
+    window.fetchApparatusDetails = fetchApparatusDetails;
+    window.renderApparatusEditor = renderApparatusEditor;
+    window.saveApparatusChanges = saveApparatusChanges;
+}
+
+// Render apparatus editor UI into the apparatus-management container
+function renderApparatusEditor(details) {
+    const container = document.getElementById('apparatus-management');
+    if (!container) return;
+
+    // Clear previous editor area (keep header)
+    const existingEditor = document.getElementById('apparatus-editor');
+    if (existingEditor) existingEditor.remove();
+
+    const editor = document.createElement('div');
+    editor.id = 'apparatus-editor';
+    editor.style.maxWidth = '920px';
+    editor.style.margin = '12px auto';
+    editor.innerHTML = `
+        <h2 style="text-align:center; margin-bottom:12px;">${escapeHtml(details.name || 'Apparatus')}</h2>
+
+        <div id="apparatus-main" style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;padding:12px;border:1px solid #efefef;border-radius:8px;background:#fff;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                <img id="apparatus-main-image" src="${details.main_image || ''}" alt="${escapeHtml(details.main_image_alt || '')}" style="max-width:420px;max-height:320px;object-fit:contain;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="file" id="apparatus-main-file" accept="image/*">
+                </div>
+                <input type="text" id="apparatus-main-alt" value="${escapeHtml(details.main_image_alt || '')}" placeholder="Main image alt text" style="width:100%;max-width:520px;padding:8px;border-radius:6px;border:1px solid #ccc;">
+            </div>
+        </div>
+
+        <div id="apparatus-description" style="margin-bottom:16px;">
+            <label style="font-weight:600;display:block;margin-bottom:6px;">Description</label>
+            <div id="apparatus-description-editor" style="background:#fff;border:1px solid #e6e6e6;border-radius:6px;padding:8px;min-height:160px;"></div>
+        </div>
+
+        <div id="apparatus-gallery" style="margin-bottom:20px;">
+            <label style="font-weight:600;display:block;margin-bottom:8px;">Gallery</label>
+            <div id="apparatus-gallery-items" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-start;"></div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-top:18px;">
+            <button id="apparatus-save-btn" style="background:#d32f2f;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:1rem;cursor:pointer;">Save Changes</button>
+        </div>
+    `;
+
+    container.appendChild(editor);
+
+    // Initialize Quill for description
+    if (typeof window !== 'undefined' && typeof window.Quill !== 'undefined') {
+        const q = new window.Quill('#apparatus-description-editor', {
+            theme: 'snow',
+            modules: { toolbar: [['bold','italic'], [{ 'header': [2,3,false] }], [{ 'list': 'bullet' }], ['link'], ['clean']] }
+        });
+        // populate
+        q.clipboard.dangerouslyPasteHTML(details.description || '');
+        window.currentApparatusQuill = q;
+    } else {
+        // fallback: insert HTML into a contenteditable div
+        const desc = document.getElementById('apparatus-description-editor');
+        if (desc) desc.innerHTML = details.description || '';
+    }
+
+    // Populate gallery
+    const galleryContainer = document.getElementById('apparatus-gallery-items');
+    const gallery = Array.isArray(details.gallery) ? details.gallery : [];
+    if (gallery.length === 0) {
+        galleryContainer.innerHTML = '<div style="color:#666">No gallery images.</div>';
+    } else {
+        galleryContainer.innerHTML = '';
+        gallery.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'gallery-card';
+            card.style.width = '250px';
+            card.style.display = 'flex';
+            card.style.flexDirection = 'column';
+            card.style.alignItems = 'center';
+            card.style.padding = '8px';
+            card.style.border = '1px solid #eee';
+            card.style.borderRadius = '8px';
+            card.innerHTML = `
+                <img src="${item.image_url || ''}" alt="${escapeHtml(item.alt_text || '')}" style="max-width:200px;max-height:140px;object-fit:cover;border-radius:6px;">
+                <input type="file" class="gallery-file-input" data-gallery-id="${item.id}" accept="image/*" style="margin-top:8px;">
+                <input type="text" class="gallery-alt-input" data-gallery-id="${item.id}" value="${escapeHtml(item.alt_text || '')}" placeholder="Alt text" style="width:100%;padding:6px;border-radius:6px;border:1px solid #ccc;margin-top:6px;">
+            `;
+            galleryContainer.appendChild(card);
+        });
+    }
+
+    // Wire save button
+    const saveBtn = document.getElementById('apparatus-save-btn');
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+        saveApparatusChanges(details);
+    });
+
+    // Wire main image preview update when selecting a file
+    const mainFile = document.getElementById('apparatus-main-file');
+    if (mainFile) mainFile.addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0];
+        if (f) {
+        const url = (typeof window !== 'undefined' && window.URL) ? window.URL.createObjectURL(f) : null;
+            const img = document.getElementById('apparatus-main-image');
+            if (img) img.src = url;
+        }
+    });
+}
+
+// Save handler - collects form data and sends to the server
+async function saveApparatusChanges(details) {
+    try {
+    const fd = new window.FormData();
+        fd.append('id', details.id);
+        fd.append('name', details.name || '');
+
+        // description
+        if (window.currentApparatusQuill) {
+            fd.append('description', window.currentApparatusQuill.root.innerHTML || '');
+        } else {
+            const desc = document.getElementById('apparatus-description-editor');
+            fd.append('description', desc ? desc.innerHTML : '');
+        }
+
+        // main image file and alt
+        const mainFile = document.getElementById('apparatus-main-file');
+        if (mainFile && mainFile.files && mainFile.files[0]) fd.append('main_image', mainFile.files[0]);
+        const mainAlt = document.getElementById('apparatus-main-alt');
+        if (mainAlt) fd.append('main_image_alt', mainAlt.value.trim());
+
+        // gallery files and alts
+        const galleryFiles = Array.from(document.querySelectorAll('.gallery-file-input'));
+        galleryFiles.forEach((input, idx) => {
+            const gid = input.dataset.galleryId || idx;
+            if (input.files && input.files[0]) {
+                // name each file with gallery_file_<id> so server can handle
+                fd.append(`gallery_file_${gid}`, input.files[0]);
+            }
+        });
+        const galleryAlts = Array.from(document.querySelectorAll('.gallery-alt-input'));
+        galleryAlts.forEach((input, idx) => {
+            const gid = input.dataset.galleryId || idx;
+            fd.append(`gallery_alt_${gid}`, input.value.trim());
+        });
+
+        // send to API - use PUT to /api/apparatus/:id if available
+        const id = details.id;
+        const resp = await fetch(`/api/apparatus/${encodeURIComponent(id)}`, {
+            method: 'PUT',
+            credentials: 'include',
+            body: fd
+        });
+        const json = await resp.json();
+        if (json.success) {
+            window.alert('Apparatus saved successfully');
+            // optionally re-fetch and re-render
+            const updated = await fetchApparatusDetails(details.name);
+            if (updated) renderApparatusEditor(updated);
+        } else {
+            window.alert('Error saving apparatus: ' + (json.message || 'Unknown'));
+        }
+    } catch (err) {
+        console.error('Error saving apparatus changes:', err);
+        window.alert('Error saving apparatus changes. See console.');
+    }
+}
+
+// simple HTML escape for inserted text
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>'"`]/g, function (s) {
+        switch (s) {
+            case '&': return '&amp;';
+            case '<': return '&lt;';
+            case '>': return '&gt;';
+            case '"': return '&quot;';
+            case '\'': return '&#39;';
+            case '`': return '&#96;';
+            default: return s;
+        }
+    });
 }

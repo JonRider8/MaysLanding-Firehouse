@@ -1998,6 +1998,34 @@ h1, h2, h3, h4, h5, h6 {
     text-decoration-color: #F49F0A;
 }
 
+/* Quill toolbar color overrides - set toolbar background to #999 and make icons readable */
+.ql-snow .ql-toolbar {
+    background: #999 !important;
+    border: 1px solid #888 !important;
+    color: #fff !important;
+}
+.ql-snow .ql-toolbar button,
+.ql-snow .ql-toolbar .ql-picker-label,
+.ql-snow .ql-toolbar .ql-formats {
+    color: #fff !important;
+}
+/* Ensure SVG icons inside the toolbar are visible */
+.ql-snow .ql-toolbar .ql-stroke { stroke: #fff !important; }
+.ql-snow .ql-toolbar .ql-fill { fill: #fff !important; }
+.ql-snow .ql-toolbar .ql-even { stroke: #fff !important; }
+
+/* On hover, slightly lighten toolbar buttons for affordance */
+.ql-snow .ql-toolbar button:hover {
+    background: rgba(255,255,255,0.06) !important;
+}
+
+/* Keep toolbar separators subtle on the new background */
+.ql-snow .ql-toolbar .ql-formats + .ql-formats {
+    border-left: 1px solid rgba(255,255,255,0.08);
+    margin-left: 8px;
+    padding-left: 8px;
+}
+
 .cancellation-form form {
     display: flex;
     flex-direction: column;
